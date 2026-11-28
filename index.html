@@ -317,6 +317,7 @@ header{clip-path:inset(0 round 0 0 20px 20px)}
 html.nomov .promo h2 .w{opacity:1!important;transform:none!important}
 html.nomov .promo{background:linear-gradient(90deg,#FFD84D,#E32B2B,#FF9EC4)}
 </style>
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zkydski8nb");</script>
 </head>
 <body>
 
@@ -374,7 +375,7 @@ html.nomov .promo{background:linear-gradient(90deg,#FFD84D,#E32B2B,#FF9EC4)}
 </div></section>
 <section class="sec2" id="avisame"><h2>¿No encuentras tu talla?</h2>
   <div class="aviso"><p style="margin:0;color:var(--muted)">Cada par es único y los pares nuevos llegan cada cierto tiempo. Dinos tu talla y te escribimos cuando llegue algo.</p>
-  <div class="row"><select id="av-t" aria-label="Tu talla"></select><input id="av-n" type="text" placeholder="Tu nombre (opcional)" aria-label="Tu nombre" maxlength="40" autocomplete="off"><a class="btn" id="av-b" href="#" target="_blank" rel="noopener" style="flex:1 1 200px">Avísame por WhatsApp</a></div></div></section>
+  <div class="row"><select id="av-t" aria-label="Tu talla"></select><input id="av-n" data-clarity-mask="true" type="text" placeholder="Tu nombre (opcional)" aria-label="Tu nombre" maxlength="40" autocomplete="off"><a class="btn" id="av-b" href="#" target="_blank" rel="noopener" style="flex:1 1 200px">Avísame por WhatsApp</a></div></div></section>
 <section class="sec2" id="estado"><h2>Cómo calificamos el estado</h2>
   <p style="margin:0;color:var(--muted)">Cada par lleva una nota de 1 a 10 que ponemos al revisarlo. Los detalles se muestran en las fotos.</p>
   <div class="escala">
@@ -412,6 +413,7 @@ html.nomov .promo{background:linear-gradient(90deg,#FFD84D,#E32B2B,#FF9EC4)}
 <dialog id="dlg" aria-label="Detalle del par"></dialog>
 <dialog id="lb" aria-label="Foto ampliada"><button class="dl-x" aria-label="Cerrar foto">×</button><img id="lbimg" alt=""><p class="hint" id="lbh">Toca la foto para acercar</p></dialog>
 <p class="fine" id="upd"></p>
+<p class="fine" id="medicion">Usamos Microsoft Clarity para medir de forma anónima cómo se usa este catálogo (qué pares se miran, clics y tiempo de visita) y así mejorarlo. No pedimos ni guardamos tu nombre ni tu teléfono en esta medición.</p>
 </div>
 <script>
 (function(){var w=document.getElementById("promo-wa");if(w)w.href="https://wa.me/56964751229?text="+encodeURIComponent("Hola, quiero que me avisen cuando lleguen productos nuevos.");var pr=document.getElementById("promo");if(!pr)return;if(!("IntersectionObserver" in window)){pr.classList.add("vis");return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){pr.classList.add("vis");o.disconnect()}},{threshold:.3});o.observe(pr)})();
@@ -531,5 +533,32 @@ $("#mov").addEventListener("click",()=>{RM=!RM;try{localStorage.setItem("pu_mov"
 </script>
 
 
+<script>
+(function(){
+ function mide(ev,tags){try{if(!window.clarity)return;if(tags)for(var k in tags){if(tags[k]!=null&&tags[k]!=="")clarity("set",k,String(tags[k]))}clarity("event",ev)}catch(e){}}
+ function limpio(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").toLowerCase()}
+ function parDe(id){try{return (typeof DATA!=="undefined"?DATA:[]).find(function(x){return x.id===id})||null}catch(e){return null}}
+ try{var _d=detalle;detalle=function(p,t){if(p){mide("ver_par",{par_visto:p.id,tipo_visto:p.marca,talla_vista:p.talla});mide("ver_"+p.id);mide("ver_tipo_"+limpio(p.marca))}return _d.apply(this,arguments)}}catch(e){}
+ document.addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest("a[href*='wa.me'],.chip,.fav");if(!a)return;
+  if(a.classList.contains("chip")){
+   if(a.id==="fvchip")return mide("filtro_favoritos");
+   if(a.dataset.t!==undefined&&a.dataset.t!=="")return mide("filtro_talla_"+limpio(a.dataset.t),{talla_buscada:a.dataset.t});
+   if(a.dataset.m!==undefined&&a.dataset.m!=="")return mide("filtro_tipo_"+limpio(a.dataset.m),{tipo_buscado:a.dataset.m});
+   return;}
+  if(a.classList.contains("fav")){return mide("favorito_"+a.dataset.id,{par_favorito:a.dataset.id})}
+  if(a.id==="av-b"){var t=document.getElementById("av-t");return mide("avisame_talla_"+limpio(t&&t.value),{talla_pedida:t&&t.value})}
+  if(a.id==="promo-wa")return mide("avisame_novedades");
+  if(a.id==="wapp")return mide("consulta_general");
+  var id=null,card=a.closest(".card"),dlg=a.closest("#dlg");
+  if(card){var f=card.querySelector(".fav");id=f&&f.dataset.id}
+  else if(dlg&&typeof CUR!=="undefined"&&CUR){id=CUR.id}
+  if(id){var p=parDe(id);var tipo=/libera/i.test(a.textContent)?"avisame_si_se_libera":"reservar_whatsapp";
+   mide(tipo,{par_consultado:id,tipo_consultado:p&&p.marca});mide((tipo==="reservar_whatsapp"?"reservar_":"libera_")+id);return}
+  if(a.closest(".pnote"))return mide("avisame_sin_resultados");
+  mide("whatsapp_otro");
+ },true);
+})();
+</script>
 </body>
 </html>
