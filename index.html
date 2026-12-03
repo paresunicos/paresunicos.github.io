@@ -485,7 +485,8 @@ const $=s=>document.querySelector(s);
 const clp=n=>"$"+Number(n).toLocaleString("es-CL");
 const SHOE='<svg viewBox="0 0 220 120" role="img" aria-label="Zapatilla"><path d="M12 84c0-10 4-16 12-18l30-8c10-3 16-9 22-20 3-6 8-8 14-6l20 8c8 3 14 8 22 14 10 7 22 10 40 13 18 3 34 10 34 22v7c0 4-3 7-7 7H20c-5 0-8-3-8-7z" fill="var(--shoe)"/><path d="M12 92h196c0 9-3 13-9 13H21c-6 0-9-4-9-13z" fill="var(--shoe-sole)"/><path d="M92 40l8 10M106 46l8 10M120 52l8 10" stroke="var(--shoe-sole)" stroke-width="3" stroke-linecap="round"/></svg>';
 let fTalla="", fMarca="", fOrden="nuevo";
-function msg(p){return encodeURIComponent("Hola, quiero reservar el par "+p.id+" ("+p.marca+(p.modelo?" "+p.modelo:"")+", talla "+p.talla+") a "+clp(p.precio)+". ¿Sigue disponible?")}
+function fotoUrl(p){if(DEMO||!p.foto||/^data:/.test(p.foto))return"";return /^https?:/.test(p.foto)?p.foto:"https://paresunicos.github.io/"+p.foto.replace(/^\.?\//,"")}
+function msg(p){const f=fotoUrl(p);return encodeURIComponent("Hola, quiero reservar el par "+p.id+" ("+p.marca+(p.modelo?" "+p.modelo:"")+", talla "+p.talla+") a "+clp(p.precio)+". ¿Sigue disponible?"+(f?"\nFoto: "+f:""))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function pips(p){return p.estado!=null?'<span class="pips" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=Math.round(p.estado/2)?"on":"")+'"></i>').join("")+"</span>":""}
 function pic(p){return p.foto?'<img src="'+esc(p.foto)+'" alt="'+esc(p.marca+" "+(p.modelo||""))+', talla '+esc(p.talla)+'" loading="lazy">':SHOE}
