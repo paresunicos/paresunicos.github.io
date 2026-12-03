@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Pares Únicos: calzado de mujer seleccionado, de procedencia europea. Un modelo y una talla por par. Reserva por WhatsApp y retira en mano en Mostazal, Graneros, La Punta, Codegua y Rancagua.">
 <meta name="theme-color" content="#111111">
-<meta property="og:title" content="Pares Únicos">
+<meta property="og:title" content="Pares Únicos · Calzado de mujer">
 <meta property="og:description" content="Sandalias, tacos y plataformas. Cada par es único. Reserva por WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://paresunicos.github.io/">
@@ -18,7 +18,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Pares Únicos</title>
+<title>Pares Únicos · Calzado de mujer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Catálogo en vitrina oscura: la zapatilla es lo único con color; el naranja solo marca la acción de reservar. */
@@ -535,7 +535,7 @@ function detalle(p,tint){
   const lib=res&&p.vence?'<div class="libera"><b>Reservado.</b> Si no se paga el saldo antes del '+esc(fechaCorta(p.vence))+(diasHasta(p.vence)>=0?' (quedan '+diasHasta(p.vence)+(diasHasta(p.vence)===1?' día':' días')+')':'')+', vuelve al catálogo.</div>':(res?'<div class="libera"><b>Reservado.</b> Si se libera, puedes pedir que te avisemos.</div>':'');
   const av='<a class="btn" href="https://wa.me/'+WA+'?text='+encodeURIComponent("Hola, me gustó el par "+p.id+" ("+p.marca+" "+(p.modelo||"")+", talla "+p.talla+"). ¿Me avisas si se libera?")+'" target="_blank" rel="noopener">Avísame si se libera</a>';
   const link=enlaceDe(p);
-  d.innerHTML=gal+'<div class="dl-b"><span class="mk">'+esc(p.marca)+' · '+esc(p.id)+'</span><h2>'+esc(p.modelo||p.marca)+'</h2><div class="meta"><span class="tp">Talla '+esc(p.talla)+'</span>'+(p.estado!=null?'<span>Estado <b>'+esc(p.estado)+'/10</b>'+pips(p)+'</span>':'')+med+'</div><div class="price">'+clp(p.precio)+'</div>'+lib+det+'<ul class="dl-list"><li><b>Procedencia europea.</b></li><li><b>Talla europea:</b> puede no coincidir con la talla que usas en Chile. Guíate mejor por el largo en cm (pídenos la medida por WhatsApp) o pregúntanos si puedes probártelas en la entrega.</li><li>Par único: hay uno solo, en esta talla.</li><li>Abono del 30%, no reembolsable; puedes cambiarlo por otro par dentro de 5 días hábiles. El saldo lo pagas al retirar.</li><li>Transferencia, o efectivo al recibir.</li><li>Pide más fotos por WhatsApp antes de reservar.</li></ul>'+(res?av:waBtn(p))+'<div class="share"><button id="cp" type="button">Copiar enlace</button><a href="https://wa.me/?text='+encodeURIComponent(p.marca+" "+(p.modelo||"")+" talla "+p.talla+" · "+clp(p.precio)+" · "+link)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div><input class="lnk" id="lk" readonly value="'+esc(link)+'" aria-label="Enlace del par" hidden>'+(DEMO?'<p class="note-ph">Ficha de ejemplo: fotos, medida y detalles son inventados.</p>':'')+'</div>';
+  d.innerHTML=gal+'<div class="dl-b"><span class="mk">'+esc(p.marca)+' · '+esc(p.id)+'</span><h2>'+esc(p.modelo||p.marca)+'</h2><div class="meta"><span class="tp">Talla '+esc(p.talla)+'</span>'+(p.estado!=null?'<span>Estado <b>'+esc(p.estado)+'/10</b>'+pips(p)+'</span>':'')+med+'</div><div class="price">'+clp(p.precio)+'</div>'+lib+det+'<ul class="dl-list"><li><b>Procedencia europea.</b></li><li><b>Talla europea:</b> puede no coincidir con la talla que usas en Chile. Guíate mejor por el largo en cm (pídenos la medida por WhatsApp) o pregúntanos si puedes probártelas en la entrega.</li><li>Par único: este código es un solo par.</li><li>Abono del 30%, no reembolsable; puedes cambiarlo por otro par dentro de 5 días hábiles. El saldo lo pagas al retirar.</li><li>Transferencia, o efectivo al recibir.</li><li>Pide más fotos por WhatsApp antes de reservar.</li></ul>'+(res?av:waBtn(p))+'<div class="share"><button id="cp" type="button">Copiar enlace</button><a href="https://wa.me/?text='+encodeURIComponent(p.marca+" "+(p.modelo||"")+" talla "+p.talla+" · "+clp(p.precio)+" · "+link)+'" target="_blank" rel="noopener">Compartir por WhatsApp</a></div><input class="lnk" id="lk" readonly value="'+esc(link)+'" aria-label="Enlace del par" hidden>'+(DEMO?'<p class="note-ph">Ficha de ejemplo: fotos, medida y detalles son inventados.</p>':'')+'</div>';
   d.querySelector(".dl-x").onclick=()=>d.close();
   const g=$("#gal");
   if(g){const dots=[...document.querySelectorAll("#gd i")],c=$("#gc");
