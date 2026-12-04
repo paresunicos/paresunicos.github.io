@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Prueba de animación · Pares Únicos</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+/* Prueba: animación que avanza con el scroll, como presentación antes del catálogo. */
+:root{--bg:#000;--fg:#fff;--muted:#bdbdbd;--accent:#E32B2B;--y:#FFD84D;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font)}
+.scroll{height:600vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.hero{position:absolute;inset:0;background:#111 center/cover no-repeat;will-change:transform,opacity,filter}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.8) 100%)}
+.title{position:absolute;left:0;right:0;top:13vh;text-align:center;padding:0 20px;will-change:transform,opacity}
+.title h1{margin:0;font-weight:800;font-size:clamp(2.6rem,12vw,5.5rem);letter-spacing:-.03em;line-height:.95}
+.title p{margin:12px 0 0;color:var(--muted);font-size:clamp(1rem,4vw,1.25rem)}
+.cards{position:absolute;inset:0}
+.card{position:absolute;left:50%;top:50%;width:min(62vw,340px);aspect-ratio:3/4;margin:calc(min(62vw,340px)*-2/3) 0 0 calc(min(62vw,340px)/-2);border-radius:18px;background:#222 center/cover no-repeat;box-shadow:0 20px 60px rgba(0,0,0,.6);will-change:transform,opacity;opacity:0}
+.cap{position:absolute;z-index:3;left:0;right:0;top:9vh;text-align:center;padding:0 20px;font-weight:800;font-size:clamp(1.8rem,8vw,3.2rem);letter-spacing:-.02em;line-height:1.05}
+.cap span{position:absolute;left:0;right:0;top:0;text-shadow:0 2px 16px rgba(0,0,0,.8);opacity:0;will-change:transform,opacity}
+.cap small{display:block;font-weight:500;font-size:.45em;color:var(--muted);letter-spacing:0;margin-top:6px}
+.tagline{display:inline-block;background:var(--y);color:#111;padding:2px 12px;border-radius:8px}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px 10vh;text-align:center;opacity:0;pointer-events:none;will-change:opacity,transform}
+.end h2{margin:0;font-size:clamp(1.8rem,8vw,3rem);font-weight:800;letter-spacing:-.02em}
+.end p{margin:8px 0 18px;color:var(--muted)}
+.end .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.end a{display:inline-block;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;min-height:48px}
+.end a.pri{background:var(--accent);color:#fff}
+.end a.sec{border:2px solid #555;color:#fff}
+.end.on{pointer-events:auto}
+.hint{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);font-size:.8rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;animation:b 1.6s ease-in-out infinite}
+@keyframes b{50%{transform:translate(-50%,6px)}}
+.bar{position:absolute;left:0;top:0;height:3px;background:var(--accent);width:0}
+.after{padding:60px 20px 80px;text-align:center;color:var(--muted);max-width:560px;margin:0 auto}
+.after b{color:#fff}
+/* Sin animaciones: se muestra todo quieto, una sola pantalla. */
+@media (prefers-reduced-motion:reduce){
+  .scroll{height:auto}.stage{position:relative;height:auto;min-height:100svh}
+  .cards,.cap,.hint,.bar{display:none}.end{opacity:1;position:relative;padding-top:50vh;pointer-events:auto}
+}
+</style>
+</head>
+<body>
+<div class="scroll" id="scroll">
+  <div class="stage" aria-label="Presentación de Pares Únicos">
+    <div class="hero" id="hero" style="background-image:url(f/03a98a098eb7228a61933bb5861336a9.jpg)"></div>
+    <div class="title" id="title"><h1>Pares Únicos</h1><p>Calzado de mujer de procedencia europea</p></div>
+    <div class="cards" id="cards"></div>
+    <div class="cap" id="cap" aria-live="polite">
+      <span>Un modelo.</span>
+      <span>Una talla.</span>
+      <span><b class="tagline">Uno solo.</b><small>Cuando se va, no vuelve.</small></span>
+      <span>Pruébatelos<small>en la entrega, antes de pagar el saldo.</small></span>
+    </div>
+    <div class="end" id="end">
+      <h2>55 pares esperando dueña</h2>
+      <p>Reserva por WhatsApp y retira en tu comuna.</p>
+      <div class="btns"><a class="pri" href="./#catalogo">Ver catálogo</a><a class="sec" href="https://wa.me/56964751229" target="_blank" rel="noopener">WhatsApp</a></div>
+    </div>
+    <div class="hint" id="hint">Desliza ↓</div>
+    <div class="bar" id="bar"></div>
+  </div>
+</div>
+<div class="after"><p><b>Aquí empezaría el catálogo.</b><br>Esta es una página de prueba: si te gusta, la animación se pone al inicio de la página principal.</p></div>
+<script>
+(function(){
+  var fotos=["f/0c24707d23d6feb026a5a474a1709b5b.jpg","f/1be01235519883b50cdd4837843c009d.jpg","f/26552e330ad24cd9c6419fb086ac0cde.jpg","f/21144fca975defb7ffc812bfec4c8b64.jpg","f/1381676a8651cc3d817784966873ef65.jpg"];
+  var cards=document.getElementById("cards"),hero=document.getElementById("hero"),title=document.getElementById("title"),
+      caps=[].slice.call(document.querySelectorAll("#cap span")),end=document.getElementById("end"),
+      hint=document.getElementById("hint"),bar=document.getElementById("bar"),sc=document.getElementById("scroll");
+  var els=fotos.map(function(src){var d=document.createElement("div");d.className="card";d.style.backgroundImage="url("+src+")";cards.appendChild(d);return d});
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  // Utilidades: tramo de 0 a 1 entre a y b, y suavizado.
+  function seg(p,a,b){return Math.min(1,Math.max(0,(p-a)/(b-a)))}
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function lerp(a,b,t){return a+(b-a)*t}
+  var n=els.length,last=-1;
+  // Posición final de cada tarjeta en la cuadrícula (3 columnas, 2 filas centradas).
+  var grid=[[-1,-.5],[0,-.5],[1,-.5],[-.5,.5],[.5,.5]];
+  function frame(){
+    var r=sc.getBoundingClientRect(),tot=sc.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,-r.top/tot));
+    if(p===last){requestAnimationFrame(frame);return}last=p;
+    bar.style.width=(p*100)+"%";
+    hint.style.opacity=1-seg(p,0,.04);
+    // Acto 1 (0 a 0,22): la foto principal se acerca y luego se oscurece.
+    var a1=ease(seg(p,0,.22));
+    hero.style.transform="scale("+lerp(1.35,1,a1)+")";
+    hero.style.filter="brightness("+lerp(1,.25,seg(p,.16,.3))+") blur("+lerp(0,8,seg(p,.18,.3))+"px)";
+    title.style.opacity=1-seg(p,.12,.22);
+    title.style.transform="translateY("+(-60*seg(p,.12,.22))+"px)";
+    // Acto 2 (0,22 a 0,66): las tarjetas entran una a una y se apilan en abanico.
+    var cw=els[0].offsetWidth,ch=els[0].offsetHeight,gs=Math.min(.6,(innerWidth-32)/(cw*3.15));
+    els.forEach(function(el,i){
+      var s=.22+i*.085,t=ease(seg(p,s,s+.1));
+      var rot=(i-(n-1)/2)*7,x=(i-(n-1)/2)*14;
+      var y=lerp(innerHeight,ch*.12,t),rr=lerp(rot*3+25,rot,t);
+      // Acto 3 (0,68 a 0,84): el abanico se abre en cuadrícula.
+      var g=ease(seg(p,.68,.84)),gx=grid[i][0]*cw*gs*1.06,gy=grid[i][1]*ch*gs*1.06-ch*.18;
+      var fx=lerp(x,gx,g),fy=lerp(y-ch*.06,gy,g),fr=lerp(rr,0,g),fs=lerp(1,gs,g);
+      el.style.opacity=Math.min(1,t*3);
+      el.style.transform="translate("+fx+"px,"+fy+"px) rotate("+fr+"deg) scale("+fs+")";
+    });
+    // Frases: cada una vive en su tramo.
+    var tr=[[.24,.34],[.34,.45],[.45,.57],[.57,.68]];
+    caps.forEach(function(c,i){
+      var a=tr[i][0],b=tr[i][1],o=Math.min(seg(p,a,a+.03),1-seg(p,b-.03,b));
+      c.style.opacity=o;c.style.transform="translateY("+((1-o)*20)+"px)";
+    });
+    // Acto 4 (0,84 a 1): llamado a la acción.
+    var e=seg(p,.84,.94);
+    end.style.opacity=e;end.style.transform="translateY("+((1-e)*30)+"px)";
+    end.classList.toggle("on",e>.5);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
