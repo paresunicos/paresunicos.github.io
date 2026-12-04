@@ -46,14 +46,15 @@ HEAD_EXTRA = (
 SECCION_CALIDAD = (
     '<section class="sec2" id="estado"><h2>Calidad de nuestros pares</h2>\n'
     '  <p style="margin:0;color:var(--muted)">Todos los pares son de primera calidad y de '
-    'procedencia europea. Los revisamos antes de publicarlos y los mostramos con sus fotos '
-    'reales; los detalles se ven en las fotos.</p>\n'
+    'procedencia europea. Son pares seleccionados de segunda mano: los revisamos uno por uno '
+    'antes de publicarlos y los mostramos con sus fotos reales; los detalles se ven en las fotos.</p>\n'
     '  <div class="escala">\n'
     '   <div><b>Primera calidad</b>Calzado seleccionado, de procedencia europea.</div>\n'
     '   <div><b>Con o sin caja</b>Algunos pares vienen con caja y otros sin ella. '
     'Pregúntanos por el par que te interesa.</div>\n'
     '   <div><b>Fotos reales</b>Cada par se muestra con sus propias fotos.</div>\n'
-    '   <div><b>Nota de 1 a 10</b>Es la nota que ponemos al revisar cada par; 10 es la mejor.</div>'
+    '   <div><b>Estado honesto</b>Impecable (nota 9–10), Muy buen estado (7–8) o Con detalle '
+    '(6 o menos, se ve en las fotos).</div>'
     '</div></section>'
 )
 
@@ -139,6 +140,8 @@ def main():
             log.append(f"  - {nombre}: aplicado")
         elif nuevo in s:
             log.append(f"  - {nombre}: ya estaba")
+        elif "mejoras_catalogo v1" in s:
+            log.append(f"  - {nombre}: lo reemplazó mejoras_catalogo.py")
         else:
             log.append(f"  - {nombre}: NO ENCONTRADO (la plantilla cambió; revisar)")
 
