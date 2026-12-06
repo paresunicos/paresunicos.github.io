@@ -331,6 +331,15 @@ html.nomov .promo{background:linear-gradient(90deg,#FFD84D,#E32B2B,#FF9EC4)}
 .rsp{margin:-2px 0 0;text-align:center;font-size:.85rem;font-weight:600;color:var(--ok)}
 .dlq{margin-top:0}.dlq summary{padding:10px 14px;min-height:44px;font-size:.95rem}
 .dlq p{font-size:.92rem}
+/* portada clara (5 dic): blanca en modo claro, negra solo en modo oscuro */
+:root{--hero:#FFFFFF;--hero-fg:#111111;--hero-muted:#444444;--h-trazo:#111111;--h-relleno:#D62020;--h-borde:#11111155}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hero:#000000;--hero-fg:#FFFFFF;--hero-muted:#D0D0D0;--h-trazo:#FFFFFF;--h-relleno:#FFD84D;--h-borde:#ffffff88}}
+:root[data-theme="dark"]{--hero:#000000;--hero-fg:#FFFFFF;--hero-muted:#D0D0D0;--h-trazo:#FFFFFF;--h-relleno:#FFD84D;--h-borde:#ffffff88}
+header{border:1px solid var(--line);border-top:0}
+.hero-bg::after{background:none}
+.hero-cta a.alt,.tbtn{color:var(--hero-fg);border-color:var(--h-borde)}
+.hero-w div{-webkit-text-stroke-color:var(--h-trazo)}
+.hero-w div:nth-child(even){color:var(--h-relleno)}
 </style>
 <style>
 .ck{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:60;max-width:640px;margin:0 auto;background:var(--surface);color:var(--fg);border:2px solid var(--fg);border-radius:16px;padding:16px;box-shadow:0 12px 40px #0006;font-size:.92rem;line-height:1.45}
