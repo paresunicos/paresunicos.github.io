@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Convierte el index.html que genera el inventario al diseño de tienda.
+
+Uso (desde la raíz del repositorio, después de generar el catálogo):
+    python3 herramientas/diseno_tienda.py index.html
+
+Toma del archivo generado los pares, las secciones de texto, los metadatos y el
+aviso de medición, y reescribe el mismo archivo con el diseño nuevo.
+"""
+import json
+import re
+import sys
+
+MARCA = "<!-- pu-diseno-tienda -->"
+
+
+def busca(patron, texto, que):
+    m = re.search(patron, texto, re.S)
+    if not m:
+        sys.exit(f"No encontré {que}. No se cambió nada.")
+    return m[0]
+
+
+def main(ruta):
+    s = open(ruta, encoding="utf-8").read()
+    if MARCA in s:
+        sys.exit("Este archivo ya tiene el diseño nuevo. No se cambió nada.")
+
+    datos = busca(r"const DATA=\[", s, "la lista de pares")
+    pares, _ = json.JSONDecoder().raw_decode(s[s.index(datos) + len("const DATA="):])
+    cabeza = busca(r"<head>.*?</head>", s, "la cabecera")[6:-7]
+    cabeza = re.sub(r"<style.*?</style>", "", cabeza, flags=re.S)
+    cabeza = re.sub(r'(<meta name="theme-color" content=")[^"]*', r"\g<1>#FFFDF8", cabeza)
+    info = "".join(
+        busca(rf'<section[^>]*id="{i}".*?</section>', s, f"la sección {i}")
+        for i in ("estado", "faq", "como", "nosotros", "privacidad")
+    ).replace('class="wa"', 'class="fono"')
+    aviso = busca(r'<div class="ck" id="ck".*?</div>\s*</div>', s, "el aviso de medición")
+    medicion = next(
+        (x for x in re.findall(r"<script>(.*?)</script>", s, re.S) if "pu_medicion" in x), None
+    )
+    if not medicion:
+        sys.exit("No encontré el código de medición. No se cambió nada.")
+
+    pagina = (
+        PLANTILLA.replace("__CABEZA__", cabeza.strip())
+        .replace("__INFO__", info)
+        .replace("__AVISO__", aviso)
+        .replace("__MEDICION__", medicion)
+        .replace("__DATOS__", json.dumps(pares, ensure_ascii=False).replace("</", "<\\/"))
+    )
+    open(ruta, "w", encoding="utf-8").write(pagina)
+    print(f"Listo: {len(pares)} pares con el diseño nuevo.")
+
+
+PLANTILLA = r'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- pu-diseno-tienda -->
+__CABEZA__
+<style>
+@font-face{font-family:'Great Vibes';src:url(fonts/great-vibes.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jost;font-weight:400 500;src:url(fonts/jost-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jost;font-weight:600 700;src:url(fonts/jost-600.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Jost,system-ui,sans-serif;background:#FFFDF8;color:#2A2722}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+.ann{background:#CCBCA4;overflow:hidden;white-space:nowrap;font-size:12px;letter-spacing:.08em;padding:7px 0}
+.ann div{display:inline-block;animation:m 60s linear infinite}.ann span{margin:0 28px}
+@keyframes m{to{transform:translateX(-50%)}}
+header{position:sticky;top:0;z-index:9;background:#FFFDF8;border-bottom:1px solid #E2D5BE;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:16px}
+h1.logo{font-weight:600;letter-spacing:.24em;font-size:17px;white-space:nowrap}
+nav{display:flex;gap:28px;font-size:13px;font-weight:500;letter-spacing:.08em;align-items:center}
+nav .sc{font:26px 'Great Vibes',cursive;letter-spacing:0;color:#8C7A5E}
+.hero{position:relative;height:min(68vh,600px);min-height:420px;background:#F2F2F0;overflow:hidden}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.2fr;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+.slide.on{opacity:1;visibility:visible}
+.foto{grid-column:2;grid-row:1;position:relative;overflow:hidden;min-height:0}
+.foto img{position:absolute;left:0;bottom:0;width:100%;height:200%;object-fit:cover}
+.txt{grid-column:1;grid-row:1;background:#F8EDDB;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+.txt em{font:normal clamp(30px,5vw,64px) 'Great Vibes',cursive;color:#8C7A5E}
+.txt strong{font-size:clamp(30px,5.4vw,72px);font-weight:600;letter-spacing:.06em;line-height:1.05}
+.txt p{margin:12px 0 22px;color:#6E6557}
+.out{display:inline-block;border:1px solid #2A2722;padding:13px 26px;font:inherit;font-size:13px;letter-spacing:.06em;background:transparent;color:inherit;cursor:pointer;min-height:44px}
+.out:hover,.out[aria-pressed=true]{background:#2A2722;color:#FFFDF8}
+h2{text-align:center;font:400 42px 'Great Vibes',cursive;margin:56px 16px 24px;scroll-margin-top:90px}
+h2.corazon:before{content:"♥";display:block;color:#CCBCA4;margin-bottom:-6px;font:24px Jost,sans-serif}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 16px 16px}
+.chips button{font:inherit;min-width:44px;height:44px;padding:0 12px;border-radius:99px;border:1px solid #CCBCA4;background:none;color:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:#2A2722;color:#FFFDF8;border-color:#2A2722}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 16px 20px;font-size:14px}
+select,input{font:inherit;padding:10px 12px;border:1px solid #CCBCA4;border-radius:8px;background:#fff;color:inherit;min-height:44px;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 16px;max-width:1240px;margin:0 auto;padding:0 24px}
+.card{position:relative;min-width:0}
+.open{display:block;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ph{display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:#F2F2F0}
+.ph img{position:absolute;left:0;width:100%;transition:opacity .35s}
+.ph .a{bottom:0;height:auto}
+.ph .b{top:0;height:100%;object-fit:cover;opacity:0}
+@media(hover:hover){.card:hover .b{opacity:1}}
+.tag{position:absolute;top:8px;right:8px;background:#fff;font-size:10px;font-weight:600;letter-spacing:.06em;padding:3px 8px;border-radius:5px}
+.tag.uno{background:#F8EDDB;top:auto;bottom:8px}
+.n,.pr,.t{display:block}
+.n{font-size:12px;text-transform:uppercase;margin-top:8px;line-height:1.35}
+.pr{font-weight:600;font-size:14px;margin-top:2px}
+.t{display:grid;place-items:center;width:28px;height:28px;border:1px solid #CCBCA4;border-radius:50%;font-size:11px;margin-top:6px}
+.fav{position:absolute;left:8px;top:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#FFFDF8;color:#2A2722;font-size:18px;cursor:pointer}
+.empty{grid-column:1/-1;text-align:center;color:#6E6557;padding:30px}
+dialog{border:0;border-radius:16px;padding:0;width:min(920px,94vw);max-height:92vh;margin:auto;background:#FFFDF8;color:inherit}
+dialog::backdrop{background:#2A2722cc}
+.det{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding:20px}.det>div{min-width:0}
+.big{width:100%;aspect-ratio:1;object-fit:contain;background:#F2F2F0;cursor:zoom-in;border-radius:8px}
+.th{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.th button{width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer}
+.th button[aria-pressed=true]{border-color:#2A2722}.th img{width:100%;height:100%;object-fit:cover}
+.det h3{font-size:22px;font-weight:500;text-transform:uppercase;margin:6px 0}
+.det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0;font-size:14px}.det dt{color:#6E6557}
+.btn{display:block;text-align:center;background:#2A2722;color:#FFFDF8;border:1px solid #2A2722;border-radius:99px;padding:13px 20px;margin-top:10px;font:inherit;cursor:pointer}
+.btn.sec{background:none;color:inherit;width:100%}
+.x{position:absolute;right:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
+#lb{width:96vw;height:92vh;overflow:auto}#lb img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}#lb img.z{width:220%;height:auto;cursor:zoom-out}
+.avisa{background:#F8EDDB;text-align:center;padding:10px 20px 36px;margin-top:56px;scroll-margin-top:90px}
+.avisa h2{margin-top:24px}
+.avisa .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.avisa .btn{margin:0}
+.info{max-width:760px;margin:0 auto;padding:0 20px}
+.info h2{margin:52px 0 16px}.info h3{font-size:15px;margin:14px 0 4px}
+.info p,.info li{font-size:14px;line-height:1.6;color:#5C5447}.info ol,.info ul{padding-left:1.2em}
+.info section{scroll-margin-top:90px}.info a{text-decoration:underline}
+details{border-bottom:1px solid #E2D5BE;padding:12px 0}summary{cursor:pointer}
+.escala{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px;font-size:14px}
+.escala div{background:#F8EDDB;padding:14px;border-radius:12px}.escala b{display:block}
+footer{margin-top:56px;background:#F8EDDB;padding:36px 24px 100px;text-align:center;font-size:14px;line-height:2}
+footer button{font:inherit;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+footer a{display:inline-block;text-decoration:underline}
+.flot{position:fixed;right:16px;bottom:16px;background:#2A2722;color:#FFFDF8;border-radius:99px;padding:14px 18px;z-index:10;font-size:14px}
+.ck{position:fixed;left:10px;right:10px;bottom:10px;z-index:60;max-width:640px;margin:0 auto;background:#fff;border:1px solid #2A2722;border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px #0004;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ck b{display:none}.ck p{flex:1 1 240px}.ck a{text-decoration:underline}
+.ck .ckb{display:flex;gap:8px;flex:1 1 200px}
+.ck button{flex:1;min-height:44px;border-radius:99px;font:inherit;border:1px solid #2A2722;background:none;color:inherit;cursor:pointer}
+.ck .si{background:#2A2722;color:#FFFDF8}
+:focus-visible{outline:3px solid #8C7A5E;outline-offset:2px}
+@media(max-width:800px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;padding:0 12px}
+header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
+.hero{height:540px}.slide{grid-template-columns:1fr;grid-template-rows:293px 247px}
+.foto{grid-column:1}.txt{grid-row:2}.txt p{margin:6px 0 12px;font-size:14px}
+.det{grid-template-columns:1fr;padding:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ann div{animation:none}}
+</style>
+</head>
+<body>
+<div class="ann" aria-hidden="true"><div id="ann"></div></div>
+<header><h1 class="logo">PARES ÚNICOS</h1><nav><a href="#catalogo">CATÁLOGO</a><a href="#nuevos">NUEVOS</a><a class="sc" href="#avisame">Tu talla</a><a href="#faq">AYUDA</a></nav></header>
+<section class="hero" id="hero" aria-label="Destacados"></section>
+<h2 class="corazon" id="nuevos">Recién llegados</h2><div class="grid" id="gnew"></div>
+<h2 class="corazon" id="catalogo">Todos los pares</h2>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por talla"></div>
+<div class="bar"><select id="tipo" aria-label="Filtrar por tipo"></select><select id="orden" aria-label="Ordenar"><option value="n">Más nuevos</option><option value="a">Menor precio</option><option value="z">Mayor precio</option></select><button class="out" id="fvchip" aria-pressed="false">♥ Favoritos</button><span id="cnt" aria-live="polite"></span></div>
+<main class="grid" id="grid" aria-label="Pares disponibles"></main>
+<section class="avisa" id="avisame"><h2>¿No encuentras tu talla?</h2><p>Dinos tu talla y te escribimos cuando llegue algo.</p><div class="row"><select id="av-t" aria-label="Tu talla"></select><input id="av-n" data-clarity-mask="true" placeholder="Tu nombre (opcional)" aria-label="Tu nombre" maxlength="40" autocomplete="off"><a class="btn" id="av-b" target="_blank" rel="noopener">Avísame por WhatsApp</a></div></section>
+<div class="info">__INFO__</div>
+<footer><b>PARES ÚNICOS</b><br>Entrega en mano en Mostazal, Graneros, La Punta, Codegua y Rancagua<br><a href="https://www.instagram.com/par_unicos/">Instagram @par_unicos</a><br><a href="#privacidad" id="pie-pol">Política de privacidad</a> · <button type="button" id="pie-pref">Preferencias de medición</button></footer>
+<a class="flot" id="wapp" href="https://wa.me/56964751229" target="_blank" rel="noopener">💬 Consultas</a>
+<dialog id="dlg" aria-label="Detalle del par"></dialog>
+<dialog id="lb" aria-label="Foto ampliada"><button class="x" aria-label="Cerrar foto">×</button><img id="lbi" alt="Foto ampliada"></dialog>
+__AVISO__
+<script>__MEDICION__</script>
+<script>
+const DATA=__DATOS__;
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('es-CL'),wa=t=>'https://wa.me/56964751229?text='+encodeURIComponent(t);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const limpio=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').toLowerCase();
+function mide(ev,tags){try{if(!window.clarity)return;for(const k in tags||{})clarity('set',k,String(tags[k]));clarity('event',ev)}catch(e){}}
+
+const P=[...DATA].reverse();
+const nuevos=(P.filter(p=>p.nuevo).length?P.filter(p=>p.nuevo):P).slice(0,5);
+const tallas=[...new Set(P.map(p=>p.talla))].sort((a,b)=>a-b);
+let FAV=load('pu_fav')||[],talla=load('pu_talla')||'',soloFav=false;
+if(!tallas.includes(talla))talla='';
+
+const card=(p,nu)=>`<div class="card"><button class="fav" data-f="${esc(p.id)}" aria-pressed="${FAV.includes(p.id)}" aria-label="Favorito">${FAV.includes(p.id)?'♥':'♡'}</button><button class="open" data-o="${esc(p.id)}"><span class="ph"><img class="a" src="${esc(p.foto)}" alt="${esc(p.modelo)}, talla ${p.talla}" loading="lazy">${p.fotos[0]?`<img class="b" src="${esc(p.fotos[0])}" alt="" loading="lazy">`:''}${nu?'<span class="tag">NUEVO</span>':''}<span class="tag uno">${p.situacion==='disponible'?'ÚNICO':esc(p.situacion).toUpperCase()}</span></span><span class="n">${esc(p.modelo)}</span><span class="pr">${money(p.precio)}</span><span class="t">${p.talla}</span></button></div>`;
+
+const TITULOS=[['Hay uno solo,','EL TUYO'],['Pasos con','ESTILO'],['Recién','LLEGADOS']];
+const destacados=[...new Map(nuevos.concat(P).map(p=>[p.marca,p])).values()].slice(0,3);
+$('#hero').innerHTML=destacados.map((p,i)=>`<div class="slide${i?'':' on'}"><div class="foto"><img src="${esc(p.foto)}" alt="${esc(p.modelo)}"></div><div class="txt"><em>${TITULOS[i][0]}</em><strong>${TITULOS[i][1]}</strong><p>Un modelo, una talla</p><a class="out" href="#catalogo">VER LOS PARES</a></div></div>`).join('');
+$('#ann').innerHTML='<span>♥ RESERVA CON 30% · ENTREGA EN MANO · PRUÉBATELOS ANTES DE PAGAR EL SALDO</span>'.repeat(6);
+$('#chips').innerHTML=['',...tallas].map(t=>`<button data-t="${t}">${t||'Todas'}</button>`).join('');
+$('#tipo').innerHTML='<option value="">Todos los tipos</option>'+[...new Set(P.map(p=>p.marca))].sort().map(m=>`<option>${esc(m)}</option>`).join('');
+$('#av-t').innerHTML=tallas.map(t=>`<option>${t}</option>`).join('');
+
+function render(){
+  let l=P.filter(p=>(!talla||p.talla===talla)&&(!$('#tipo').value||p.marca===$('#tipo').value)&&(!soloFav||FAV.includes(p.id)));
+  const o=$('#orden').value;
+  if(o!=='n')l.sort((a,b)=>o==='a'?a.precio-b.precio:b.precio-a.precio);
+  $('#grid').innerHTML=l.map(p=>card(p)).join('')||'<p class="empty">No hay pares con ese filtro.</p>';
+  $('#gnew').innerHTML=nuevos.map(p=>card(p,true)).join('');
+  $$('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===String(talla)));
+  $('#fvchip').setAttribute('aria-pressed',soloFav);
+  $('#cnt').textContent=l.length+(l.length===1?' par':' pares');
+}
+
+function detalle(p){
+  mide('ver_par',{par_visto:p.id,tipo_visto:p.marca,talla_vista:p.talla});mide('ver_'+p.id);mide('ver_tipo_'+limpio(p.marca));
+  const F=[[p.foto,p.ref?'Portada referencial':'Foto del par'],...p.fotos.map(f=>[f,'Foto real del par'])];
+  const estado=p.estado==null?'':p.estado>=9?'Impecable':p.estado>=7?'Muy buen estado':'Con detalle';
+  const fila=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
+  const nombre=`${p.id} (${p.marca} ${p.modelo}, talla ${p.talla})`;
+  const accion=p.situacion==='disponible'
+    ?`<a class="btn" data-ev="reservar" target="_blank" rel="noopener" href="${wa(`Hola, quiero el par ${nombre} a ${money(p.precio)}. ¿Sigue disponible?`)}">Lo quiero</a>`
+    :`<p><b>Reservado.</b> Si se libera, puedes pedir que te avisemos.</p><a class="btn" data-ev="libera" target="_blank" rel="noopener" href="${wa(`Hola, me gustó el par ${nombre}. ¿Me avisas si se libera?`)}">Avísame si se libera</a>`;
+  const d=$('#dlg');
+  d.innerHTML=`<button class="x" aria-label="Cerrar">×</button><div class="det"><div><img class="big" alt="${esc(p.modelo)}"><small class="lbl"></small><div class="th">${F.map((f,i)=>`<button data-i="${i}" aria-label="Foto ${i+1}"><img src="${esc(f[0])}" alt=""></button>`).join('')}</div></div><div><small>${esc(p.marca)} · ${esc(p.id)}</small><h3>${esc(p.modelo)}</h3><div class="pr">${money(p.precio)}</div><dl>${fila('Talla',p.talla)}${fila('Largo',p.medida&&p.medida+' cm')}${fila('Suela',p.suela&&p.suela+' cm')}${fila('Estado',estado)}${fila('Detalle',p.detalle)}</dl>${accion}<button class="btn sec" id="share">Compartir</button></div></div>`;
+  const ver=i=>{$('#dlg .big').src=F[i][0];$('#dlg .lbl').textContent=F[i][1];$$('#dlg .th button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+  ver(0);
+  d.onclick=e=>{
+    const t=e.target.closest('.th button'),r=e.target.closest('[data-ev]');
+    if(t)ver(+t.dataset.i);
+    else if(r){const ev=r.dataset.ev==='libera'?'avisame_si_se_libera':'reservar_whatsapp';mide(ev,{par_consultado:p.id,tipo_consultado:p.marca});mide((r.dataset.ev==='libera'?'libera_':'reservar_')+p.id)}
+    else if(e.target.matches('.big')){$('#lbi').src=e.target.src;$('#lbi').className='';$('#lb').showModal()}
+    else if(e.target.closest('.x')||e.target===d)d.close();
+    else if(e.target.id==='share'){
+      const text=`Mira este par de Pares Únicos: ${p.modelo}, talla ${p.talla}, ${money(p.precio)}. https://paresunicos.github.io/#${p.id}`;
+      if(navigator.share)navigator.share({text}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+    }
+  };
+  d.showModal();
+}
+$('#dlg').addEventListener('close',()=>{if(P.some(p=>'#'+p.id===location.hash))history.replaceState(null,'',location.href.split('#')[0])});
+$('#lb').onclick=e=>{if(e.target.matches('img'))e.target.classList.toggle('z');else $('#lb').close()};
+
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'),o=e.target.closest('[data-o]'),c=e.target.closest('#chips button');
+  if(f){const id=f.dataset.f;FAV=FAV.includes(id)?FAV.filter(x=>x!==id):[...FAV,id];save('pu_fav',FAV);mide('favorito_'+id,{par_favorito:id});render()}
+  else if(o)detalle(P.find(p=>p.id===o.dataset.o));
+  else if(c){talla=c.dataset.t?+c.dataset.t:'';save('pu_talla',talla);if(talla){mide('filtro_talla_'+limpio(c.dataset.t),{talla_buscada:talla});$('#av-t').value=talla;aviso()}render()}
+});
+$('#tipo').onchange=()=>{const m=$('#tipo').value;if(m)mide('filtro_tipo_'+limpio(m),{tipo_buscado:m});render()};
+$('#orden').onchange=render;
+$('#fvchip').onclick=()=>{soloFav=!soloFav;if(soloFav)mide('filtro_favoritos');render()};
+
+function aviso(){const n=$('#av-n').value.trim();$('#av-b').href=wa(`Hola, avísenme cuando lleguen pares talla ${$('#av-t').value}.${n?' Soy '+n+'.':''}`)}
+$('#av-t').onchange=$('#av-n').oninput=aviso;
+$('#av-b').onclick=()=>mide('avisame_talla_'+limpio($('#av-t').value),{talla_pedida:$('#av-t').value});
+$('#wapp').onclick=()=>mide('consulta_general');
+if(talla)$('#av-t').value=talla;
+aviso();
+
+const S=$$('.slide');let k=0;
+if(S.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{S[k].classList.remove('on');k=(k+1)%S.length;S[k].classList.add('on')},4500);
+
+function porEnlace(){
+  const t=location.hash.match(/^#talla-(\d+(?:[.,]5)?)$/i);
+  if(t){const n=+t[1].replace(',','.');if(tallas.includes(n)){talla=n;render();$('#catalogo').scrollIntoView()}return}
+  const p=P.find(x=>'#'+x.id===location.hash);
+  if(p&&!$('#dlg').open)detalle(p);
+}
+addEventListener('hashchange',porEnlace);
+render();
+porEnlace();
+</script>
+</body>
+</html>
+'''
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "index.html")
