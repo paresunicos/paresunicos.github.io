@@ -12,6 +12,8 @@ import re
 import sys
 
 MARCA = "<!-- pu-diseno-tienda -->"
+# Pares ya vendidos que el inventario todavía puede incluir.
+VENDIDOS = {"Z014", "Z044", "Z089"}
 
 
 def busca(patron, texto, que):
@@ -21,6 +23,16 @@ def busca(patron, texto, que):
     return m[0]
 
 
+def sin_vendidos(m):
+    """Quita los pares vendidos de los datos que leen los buscadores."""
+    lista = json.loads(m[2])
+    quedan = [e for e in lista["itemListElement"] if e["item"]["sku"] not in VENDIDOS]
+    for n, e in enumerate(quedan, 1):
+        e["position"] = n
+    lista["itemListElement"] = quedan
+    return m[1] + json.dumps(lista, ensure_ascii=False).replace("</", "<\\/") + m[3]
+
+
 def main(ruta):
     s = open(ruta, encoding="utf-8").read()
     if MARCA in s:
@@ -28,9 +40,13 @@ def main(ruta):
 
     datos = busca(r"const DATA=\[", s, "la lista de pares")
     pares, _ = json.JSONDecoder().raw_decode(s[s.index(datos) + len("const DATA="):])
+    pares = [p for p in pares if p["id"] not in VENDIDOS]
     cabeza = busca(r"<head>.*?</head>", s, "la cabecera")[6:-7]
     cabeza = re.sub(r"<style.*?</style>", "", cabeza, flags=re.S)
     cabeza = re.sub(r'(<meta name="theme-color" content=")[^"]*', r"\g<1>#FFFDF8", cabeza)
+    cabeza = re.sub(
+        r'(<script type="application/ld\+json">)(.*?)(</script>)', sin_vendidos, cabeza, flags=re.S
+    )
     info = "".join(
         busca(rf'<section[^>]*id="{i}".*?</section>', s, f"la sección {i}")
         for i in ("estado", "faq", "como", "nosotros", "privacidad")
@@ -181,7 +197,7 @@ if(!tallas.includes(talla))talla='';
 const card=(p,nu)=>`<div class="card"><button class="fav" data-f="${esc(p.id)}" aria-pressed="${FAV.includes(p.id)}" aria-label="Favorito">${FAV.includes(p.id)?'♥':'♡'}</button><button class="open" data-o="${esc(p.id)}"><span class="ph"><img class="a" src="${esc(p.foto)}" alt="${esc(p.modelo)}, talla ${p.talla}" loading="lazy">${p.fotos[0]?`<img class="b" src="${esc(p.fotos[0])}" alt="" loading="lazy">`:''}${nu?'<span class="tag">NUEVO</span>':''}<span class="tag uno">${p.situacion==='disponible'?'ÚNICO':esc(p.situacion).toUpperCase()}</span></span><span class="n">${esc(p.modelo)}</span><span class="pr">${money(p.precio)}</span><span class="t">${p.talla}</span></button></div>`;
 
 // Pares de la portada; si alguno ya no está disponible, entra el más nuevo que quede.
-const PORTADA=['Z083','Z064','Z089'];
+const PORTADA=['Z083','Z064','Z086'];
 const libres=P.filter(p=>p.situacion==='disponible');
 const elegidos=PORTADA.map(id=>libres.find(p=>p.id===id)).filter(Boolean);
 const destacados=elegidos.concat(libres.filter(p=>!elegidos.includes(p))).slice(0,3);
