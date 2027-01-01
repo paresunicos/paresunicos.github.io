@@ -74,15 +74,12 @@ header{position:sticky;top:0;z-index:9;background:#FFFDF8;border-bottom:1px soli
 h1.logo{font-weight:600;letter-spacing:.24em;font-size:17px;white-space:nowrap}
 nav{display:flex;gap:28px;font-size:13px;font-weight:500;letter-spacing:.08em;align-items:center}
 nav .sc{font:26px 'Great Vibes',cursive;letter-spacing:0;color:#8C7A5E}
-.hero{position:relative;height:min(68vh,600px);min-height:420px;background:#F2F2F0;overflow:hidden}
-.slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.2fr;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
-.slide.on{opacity:1;visibility:visible}
-.foto{grid-column:2;grid-row:1;position:relative;overflow:hidden;min-height:0}
+.vitrina{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;height:min(60vh,520px);min-height:340px}
+.foto{display:block;position:relative;overflow:hidden;background:#F2F2F0;padding:0}
 .foto img{position:absolute;left:0;bottom:0;width:100%;height:200%;object-fit:cover}
-.txt{grid-column:1;grid-row:1;background:#F8EDDB;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
-.txt em{font:normal clamp(30px,5vw,64px) 'Great Vibes',cursive;color:#8C7A5E}
-.txt strong{font-size:clamp(30px,5.4vw,72px);font-weight:600;letter-spacing:.06em;line-height:1.05}
-.txt p{margin:12px 0 22px;color:#6E6557}
+.lema{background:#F8EDDB;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 22px;text-align:center;padding:18px 16px}
+.lema em{font:normal clamp(34px,5vw,58px) 'Great Vibes',cursive;color:#8C7A5E}
+.lema strong{font-size:clamp(26px,3.6vw,40px);font-weight:600;letter-spacing:.06em}
 .out{display:inline-block;border:1px solid #2A2722;padding:13px 26px;font:inherit;font-size:13px;letter-spacing:.06em;background:transparent;color:inherit;cursor:pointer;min-height:44px}
 .out:hover,.out[aria-pressed=true]{background:#2A2722;color:#FFFDF8}
 h2{text-align:center;font:400 42px 'Great Vibes',cursive;margin:56px 16px 24px;scroll-margin-top:90px}
@@ -144,8 +141,7 @@ footer a{display:inline-block;text-decoration:underline}
 @media(max-width:800px){
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;padding:0 12px}
 header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
-.hero{height:540px}.slide{grid-template-columns:1fr;grid-template-rows:293px 247px}
-.foto{grid-column:1}.txt{grid-row:2}.txt p{margin:6px 0 12px;font-size:14px}
+.vitrina{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:230px 150px;height:auto;min-height:0}.foto:first-child{grid-column:1/-1}
 .det{grid-template-columns:1fr;padding:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ann div{animation:none}}
 </style>
@@ -153,7 +149,7 @@ header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 <body>
 <div class="ann" aria-hidden="true"><div id="ann"></div></div>
 <header><h1 class="logo">PARES ÚNICOS</h1><nav><a href="#catalogo">CATÁLOGO</a><a href="#nuevos">NUEVOS</a><a class="sc" href="#avisame">Tu talla</a><a href="#faq">AYUDA</a></nav></header>
-<section class="hero" id="hero" aria-label="Destacados"></section>
+<section aria-label="Destacados"><div class="vitrina" id="vitrina"></div><div class="lema"><em>Hay uno solo,</em><strong>EL TUYO</strong><a class="out" href="#catalogo">VER LOS PARES</a></div></section>
 <h2 class="corazon" id="nuevos">Recién llegados</h2><div class="grid" id="gnew"></div>
 <h2 class="corazon" id="catalogo">Todos los pares</h2>
 <div class="chips" id="chips" role="group" aria-label="Filtrar por talla"></div>
@@ -184,9 +180,12 @@ if(!tallas.includes(talla))talla='';
 
 const card=(p,nu)=>`<div class="card"><button class="fav" data-f="${esc(p.id)}" aria-pressed="${FAV.includes(p.id)}" aria-label="Favorito">${FAV.includes(p.id)?'♥':'♡'}</button><button class="open" data-o="${esc(p.id)}"><span class="ph"><img class="a" src="${esc(p.foto)}" alt="${esc(p.modelo)}, talla ${p.talla}" loading="lazy">${p.fotos[0]?`<img class="b" src="${esc(p.fotos[0])}" alt="" loading="lazy">`:''}${nu?'<span class="tag">NUEVO</span>':''}<span class="tag uno">${p.situacion==='disponible'?'ÚNICO':esc(p.situacion).toUpperCase()}</span></span><span class="n">${esc(p.modelo)}</span><span class="pr">${money(p.precio)}</span><span class="t">${p.talla}</span></button></div>`;
 
-const TITULOS=[['Hay uno solo,','EL TUYO'],['Pasos con','ESTILO'],['Recién','LLEGADOS']];
-const destacados=[...new Map(nuevos.concat(P).map(p=>[p.marca,p])).values()].slice(0,3);
-$('#hero').innerHTML=destacados.map((p,i)=>`<div class="slide${i?'':' on'}"><div class="foto"><img src="${esc(p.foto)}" alt="${esc(p.modelo)}"></div><div class="txt"><em>${TITULOS[i][0]}</em><strong>${TITULOS[i][1]}</strong><p>Un modelo, una talla</p><a class="out" href="#catalogo">VER LOS PARES</a></div></div>`).join('');
+// Pares de la portada; si alguno ya no está disponible, entra el más nuevo que quede.
+const PORTADA=['Z083','Z064','Z089'];
+const libres=P.filter(p=>p.situacion==='disponible');
+const elegidos=PORTADA.map(id=>libres.find(p=>p.id===id)).filter(Boolean);
+const destacados=elegidos.concat(libres.filter(p=>!elegidos.includes(p))).slice(0,3);
+$('#vitrina').innerHTML=destacados.map(p=>`<button class="open foto" data-o="${esc(p.id)}" aria-label="Ver ${esc(p.modelo)}"><img src="${esc(p.foto)}" alt="${esc(p.modelo)}"></button>`).join('');
 $('#ann').innerHTML='<span>♥ RESERVA CON 30% · ENTREGA EN MANO · PRUÉBATELOS ANTES DE PAGAR EL SALDO</span>'.repeat(6);
 $('#chips').innerHTML=['',...tallas].map(t=>`<button data-t="${t}">${t||'Todas'}</button>`).join('');
 $('#tipo').innerHTML='<option value="">Todos los tipos</option>'+[...new Set(P.map(p=>p.marca))].sort().map(m=>`<option>${esc(m)}</option>`).join('');
@@ -248,9 +247,6 @@ $('#av-b').onclick=()=>mide('avisame_talla_'+limpio($('#av-t').value),{talla_ped
 $('#wapp').onclick=()=>mide('consulta_general');
 if(talla)$('#av-t').value=talla;
 aviso();
-
-const S=$$('.slide');let k=0;
-if(S.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{S[k].classList.remove('on');k=(k+1)%S.length;S[k].classList.add('on')},4500);
 
 function porEnlace(){
   const t=location.hash.match(/^#talla-(\d+(?:[.,]5)?)$/i);
