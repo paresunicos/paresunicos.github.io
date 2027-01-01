@@ -102,19 +102,49 @@ footer a{display:inline-block;text-decoration:underline}
 .ck .ckb{display:flex;gap:8px;flex:1 1 200px}
 .ck button{flex:1;min-height:44px;border-radius:99px;font:inherit;border:1px solid #2A2722;background:none;color:inherit;cursor:pointer}
 .ck .si{background:#2A2722;color:#FFFDF8}
+.cinta{overflow:hidden;white-space:nowrap;border-block:1px solid #E2D5BE;padding:10px 0;margin-top:22px}
+.cinta div{display:inline-block;animation:m 38s linear infinite}
+.cinta.vuelta div{animation-direction:reverse;animation-duration:52s}
+.cinta.vuelta{margin-top:0;border-top:0;background:#F8EDDB}
+.cinta span{font:400 clamp(38px,7vw,64px) 'Great Vibes',cursive;color:#2A2722;margin:0 18px}
+.cinta b{font-size:clamp(22px,4vw,38px);font-weight:600;letter-spacing:.14em;color:transparent;-webkit-text-stroke:1px #8C7A5E;margin:0 18px}
+.cinta i{font-style:normal;color:#CCBCA4;font-size:22px}
+.lema{position:relative;overflow:hidden}
+.lema>em,.lema>strong,.lema>a{position:relative;animation:sube .9s both}
+.lema>strong{animation-delay:.25s}.lema>a{animation-delay:.5s}
+.fondo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;white-space:nowrap;font-weight:600;font-size:34px;line-height:1.25;color:#CCBCA4;opacity:.22;pointer-events:none}
+.fondo div{width:max-content;animation:m 70s linear infinite}.fondo div:nth-child(even){animation-direction:reverse}
+@keyframes sube{from{opacity:0;transform:translateY(18px)}}
+.vitrina{position:relative}.foto img{animation:respira 9s ease-in-out infinite alternate;transform-origin:50% 75%}
+.foto:nth-child(2) img{animation-delay:-3s}.foto:nth-child(3) img{animation-delay:-6s}
+@keyframes respira{to{transform:scale(1.07)}}
+.cora{position:absolute;bottom:-30px;z-index:2;color:#CCBCA4;pointer-events:none;animation:flota 9s ease-in infinite;opacity:0}
+@keyframes flota{10%{opacity:.95}80%{opacity:.6}100%{transform:translate(24px,-460px) rotate(18deg);opacity:0}}
+.llega{opacity:0;transform:translateY(24px)}.card{transition:opacity .6s,transform .6s}
+.tag.uno{overflow:hidden}.tag.uno:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff 50%,transparent 65%);transform:translateX(-120%);animation:brillo 4s infinite}
+@keyframes brillo{40%,100%{transform:translateX(120%)}}
+.salta{position:fixed;z-index:70;color:#2A2722;pointer-events:none;animation:salta .8s ease-out forwards}
+@keyframes salta{to{transform:translate(var(--dx),var(--dy)) scale(1.6);opacity:0}}
+h2.corazon:before{animation:late 1.8s ease-in-out infinite}
+@keyframes late{15%{transform:scale(1.35)}30%{transform:scale(1)}}
+.pausa{position:fixed;left:16px;bottom:16px;z-index:10;width:44px;height:44px;border-radius:50%;border:1px solid #CCBCA4;background:#FFFDF8;color:#2A2722;cursor:pointer}
+.quieto *,.quieto *:before,.quieto *:after{animation:none!important}
+.quieto .cora{display:none}
 :focus-visible{outline:3px solid #8C7A5E;outline-offset:2px}
 @media(max-width:800px){
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px;padding:0 12px}
 header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 .vitrina{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:230px 150px;height:auto;min-height:0}.foto:first-child{grid-column:1/-1}
 .det{grid-template-columns:1fr;padding:12px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ann div{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important}.cora,.pausa{display:none}.llega{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="ann" aria-hidden="true"><div id="ann"></div></div>
 <header><h1 class="logo">PARES ÚNICOS</h1><nav><a href="#catalogo">CATÁLOGO</a><a href="#nuevos">NUEVOS</a><a class="sc" href="#avisame">Tu talla</a><a href="#faq">AYUDA</a></nav></header>
-<section aria-label="Destacados"><div class="vitrina" id="vitrina"></div><div class="lema"><em>Hay uno solo,</em><strong>EL TUYO</strong><a class="out" href="#catalogo">VER LOS PARES</a></div></section>
+<section aria-label="Destacados"><div class="vitrina" id="vitrina"></div><div class="lema"><div class="fondo" id="fondo" aria-hidden="true"></div><em>Hay uno solo,</em><strong>EL TUYO</strong><a class="out" href="#catalogo">VER LOS PARES</a></div></section>
+<div class="cinta" aria-hidden="true"><div id="c1"></div></div>
+<div class="cinta vuelta" aria-hidden="true"><div id="c2"></div></div>
 <h2 class="corazon" id="nuevos">Recién llegados</h2><div class="grid" id="gnew"></div>
 <h2 class="corazon" id="catalogo">Todos los pares</h2>
 <div class="chips" id="chips" role="group" aria-label="Filtrar por talla"></div>
@@ -178,6 +208,7 @@ header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 </div></details></section></div>
 <footer><b>PARES ÚNICOS</b><br>Entrega en mano en Mostazal, Graneros, La Punta, Codegua y Rancagua<br><a href="https://www.instagram.com/par_unicos/">Instagram @par_unicos</a><br><a href="#privacidad" id="pie-pol">Política de privacidad</a> · <button type="button" id="pie-pref">Preferencias de medición</button></footer>
 <a class="flot" id="wapp" href="https://wa.me/56964751229" target="_blank" rel="noopener">💬 Consultas</a>
+<button class="pausa" id="pausa" type="button" aria-label="Detener animaciones" aria-pressed="false">❚❚</button>
 <dialog id="dlg" aria-label="Detalle del par"></dialog>
 <dialog id="lb" aria-label="Foto ampliada"><button class="x" aria-label="Cerrar foto">×</button><img id="lbi" alt="Foto ampliada"></dialog>
 <div class="ck" id="ck" role="dialog" aria-labelledby="ck-t" aria-describedby="ck-d" hidden>
@@ -233,6 +264,32 @@ $('#chips').innerHTML=['',...tallas].map(t=>`<button data-t="${t}">${t||'Todas'}
 $('#tipo').innerHTML='<option value="">Todos los tipos</option>'+[...new Set(P.map(p=>p.marca))].sort().map(m=>`<option>${esc(m)}</option>`).join('');
 $('#av-t').innerHTML=tallas.map(t=>`<option>${t}</option>`).join('');
 
+// Movimiento: cintas, marca de fondo, corazones, entrada de las tarjetas y botón para detenerlo.
+const doble=t=>t.repeat(8);
+$('#c1').innerHTML=doble('<span>Un modelo, una talla</span><i>♥</i><b>PARES ÚNICOS</b><i>♥</i>');
+$('#c2').innerHTML=doble('<b>HAY UNO SOLO</b><i>♥</i><span>el tuyo</span><i>♥</i>');
+$('#fondo').innerHTML=('<div>'+'@PAR_UNICOS · '.repeat(20)+'</div>').repeat(4);
+$('#vitrina').insertAdjacentHTML('beforeend',[6,19,34,51,66,79,93].map((x,i)=>`<span class="cora" aria-hidden="true" style="left:${x}%;font-size:${16+(i%3)*9}px;animation-delay:${(i*1.3).toFixed(1)}s">♥</span>`).join(''));
+
+const vistas=new Set();
+const ojo='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('llega');vistas.add(e.target.dataset.k);ojo.unobserve(e.target)}}),{rootMargin:'0px 0px -30px'}):null;
+function aparecer(){
+  if(!ojo||quieto||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  $$('.grid .card').forEach(c=>{c.dataset.k=c.parentElement.id+c.querySelector('[data-f]').dataset.f;if(!vistas.has(c.dataset.k)){c.classList.add('llega');ojo.observe(c)}});
+}
+let quieto=load('pu_quieto')===true;
+function pausa(){
+  document.documentElement.classList.toggle('quieto',quieto);
+  const b=$('#pausa');b.textContent=quieto?'▶':'❚❚';b.setAttribute('aria-pressed',quieto);
+  if(quieto)$$('.llega').forEach(c=>c.classList.remove('llega'));
+}
+$('#pausa').onclick=()=>{quieto=!quieto;save('pu_quieto',quieto);pausa()};
+function estallido(x,y){
+  if(quieto||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(let i=0;i<7;i++){const h=document.createElement('span');h.className='salta';h.textContent='♥';const a=i/7*6.28;
+    h.style.cssText=`left:${x-6}px;top:${y-10}px;--dx:${Math.cos(a)*46}px;--dy:${Math.sin(a)*46}px`;document.body.append(h);setTimeout(()=>h.remove(),850)}
+}
+
 function render(){
   let l=P.filter(p=>(!talla||p.talla===talla)&&(!$('#tipo').value||p.marca===$('#tipo').value)&&(!soloFav||FAV.includes(p.id)));
   const o=$('#orden').value;
@@ -242,6 +299,7 @@ function render(){
   $$('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===String(talla)));
   $('#fvchip').setAttribute('aria-pressed',soloFav);
   $('#cnt').textContent=l.length+(l.length===1?' par':' pares');
+  aparecer();
 }
 
 function detalle(p){
@@ -275,7 +333,7 @@ $('#lb').onclick=e=>{if(e.target.matches('img'))e.target.classList.toggle('z');e
 
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-f]'),o=e.target.closest('[data-o]'),c=e.target.closest('#chips button');
-  if(f){const id=f.dataset.f;FAV=FAV.includes(id)?FAV.filter(x=>x!==id):[...FAV,id];save('pu_fav',FAV);mide('favorito_'+id,{par_favorito:id});render()}
+  if(f){const id=f.dataset.f;if(!FAV.includes(id)){const r=f.getBoundingClientRect();estallido(r.x+r.width/2,r.y+r.height/2)}FAV=FAV.includes(id)?FAV.filter(x=>x!==id):[...FAV,id];save('pu_fav',FAV);mide('favorito_'+id,{par_favorito:id});render()}
   else if(o)detalle(P.find(p=>p.id===o.dataset.o));
   else if(c){talla=c.dataset.t?+c.dataset.t:'';save('pu_talla',talla);if(talla){mide('filtro_talla_'+limpio(c.dataset.t),{talla_buscada:talla});$('#av-t').value=talla;aviso()}render()}
 });
@@ -297,6 +355,7 @@ function porEnlace(){
   if(p&&!$('#dlg').open)detalle(p);
 }
 addEventListener('hashchange',porEnlace);
+pausa();
 render();
 porEnlace();
 </script>
