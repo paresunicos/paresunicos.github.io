@@ -17,8 +17,8 @@ MARCA = "<!-- pu-diseno-tienda -->"
 # Pares ya vendidos que el inventario todavía puede incluir.
 VENDIDOS = {"Z014", "Z044", "Z089"}
 # Dirección de la aplicación web de la planilla (ver lista_tallas.gs).
-# Mientras esté vacía, el formulario envía los datos por WhatsApp.
-LISTA_URL = ""
+# Si se deja vacía, el formulario envía los datos por WhatsApp.
+LISTA_URL = "https://script.google.com/macros/s/AKfycbzGkE5sWUpzuMs49M-_B92qdtpqa-kgfwwV3z-fMSYMSs7UDDp1fQOwivg9FhzOFpFk/exec"
 
 
 def busca(patron, texto, que):

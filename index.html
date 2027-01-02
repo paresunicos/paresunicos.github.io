@@ -427,7 +427,7 @@ $('#orden').onchange=render;
 $('#fvchip').onclick=()=>{soloFav=!soloFav;if(soloFav)mide('filtro_favoritos');render()};
 
 function aviso(){}
-const LISTA="";
+const LISTA="https://script.google.com/macros/s/AKfycbzGkE5sWUpzuMs49M-_B92qdtpqa-kgfwwV3z-fMSYMSs7UDDp1fQOwivg9FhzOFpFk/exec";
 if(!LISTA)$('#av-b').textContent='Avísame por WhatsApp';
 $('#av-v').onchange=()=>{const ig=$('#av-v').value==='Instagram';$('#av-cl').textContent=ig?'Tu Instagram':'Tu número';
   $('#av-c').placeholder=ig?'@tu_usuario':'+56 9 1234 5678';$('#av-c').inputMode=ig?'text':'tel';$('#av-c').value=''};
