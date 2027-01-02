@@ -116,10 +116,10 @@ footer a{display:inline-block;text-decoration:underline}
 .ck .ckb{display:flex;gap:8px;flex:1 1 200px}
 .ck button{flex:1;min-height:44px;border-radius:99px;font:inherit;border:1px solid #2A2722;background:none;color:inherit;cursor:pointer}
 .ck .si{background:#2A2722;color:#FFFDF8}
-.cinta{overflow:hidden;white-space:nowrap;border-block:1px solid #E2D5BE;padding:10px 0;margin-top:22px}
+.cinta{overflow:hidden;white-space:nowrap;border-block:1px solid #E2D5BE;padding:10px 0;margin-top:48px}
 .cinta div{display:inline-block;animation:m 38s linear infinite}
 .cinta.vuelta div{animation-direction:reverse;animation-duration:52s}
-.cinta.vuelta{margin-top:0;border-top:0;background:#F8EDDB}
+.cinta.vuelta{background:#F8EDDB}.cinta.vuelta+.avisa{margin-top:0}
 .cinta span{font:400 clamp(38px,7vw,64px) 'Great Vibes',cursive;color:#2A2722;margin:0 18px}
 .cinta b{font-size:clamp(22px,4vw,38px);font-weight:600;letter-spacing:.14em;color:transparent;-webkit-text-stroke:1px #8C7A5E;margin:0 18px}
 .cinta i{font-style:normal;color:#CCBCA4;font-size:22px}
@@ -127,7 +127,7 @@ footer a{display:inline-block;text-decoration:underline}
 .lema>em,.lema>strong,.lema>a{position:relative;animation:sube .9s both}
 .lema>strong{animation-delay:.25s}.lema>a{animation-delay:.5s}
 .fondo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;white-space:nowrap;font-weight:600;font-size:34px;line-height:1.25;color:#CCBCA4;opacity:.22;pointer-events:none}
-.fondo div{width:max-content;animation:m 70s linear infinite}.fondo div:nth-child(even){animation-direction:reverse}
+.fondo div{width:max-content}.fondo div:nth-child(even){margin-left:-90px}
 @keyframes sube{from{opacity:0;transform:translateY(18px)}}
 .vitrina{position:relative}.foto img{animation:respira 9s ease-in-out infinite alternate;transform-origin:50% 75%}
 .foto:nth-child(2) img{animation-delay:-3s}.foto:nth-child(3) img{animation-delay:-6s}
@@ -166,13 +166,13 @@ header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 <div class="ann" aria-hidden="true"><div id="ann"></div></div>
 <header><h1 class="logo">PARES ÚNICOS</h1><nav><a href="#catalogo">CATÁLOGO</a><a href="#nuevos">NUEVOS</a><a class="sc" href="#avisame">Tu talla</a><a href="#faq">AYUDA</a></nav></header>
 <section aria-label="Destacados"><div class="vitrina" id="vitrina"></div><div class="lema"><div class="fondo" id="fondo" aria-hidden="true"></div><em>Hay uno solo,</em><strong>EL TUYO</strong><a class="out" href="#catalogo">VER LOS PARES</a></div></section>
-<div class="cinta" aria-hidden="true"><div id="c1"></div></div>
-<div class="cinta vuelta" aria-hidden="true"><div id="c2"></div></div>
 <h2 class="corazon" id="nuevos">Recién llegados</h2><div class="grid" id="gnew"></div>
+<div class="cinta" aria-hidden="true"><div id="c1"></div></div>
 <h2 class="corazon" id="catalogo">Todos los pares</h2>
 <div class="chips" id="chips" role="group" aria-label="Filtrar por talla"></div>
 <div class="bar"><select id="tipo" aria-label="Filtrar por tipo"></select><select id="orden" aria-label="Ordenar"><option value="n">Más nuevos</option><option value="a">Menor precio</option><option value="z">Mayor precio</option></select><button class="out" id="fvchip" aria-pressed="false">♥ Favoritos</button><span id="cnt" aria-live="polite"></span></div>
 <main class="grid" id="grid" aria-label="Pares disponibles"></main>
+<div class="cinta vuelta" aria-hidden="true"><div id="c2"></div></div>
 <section class="avisa" id="avisame"><h2>¿No encuentras tu talla?</h2><p>Anótate y te avisamos cuando llegue algo para ti.</p>
 <form id="av-f" data-clarity-mask="true" novalidate>
 <label>Talla europea<select id="av-t"></select></label>
