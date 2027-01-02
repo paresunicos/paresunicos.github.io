@@ -184,7 +184,7 @@ h2.corazon:before{animation:late 1.8s ease-in-out infinite}
 /* Fondo de tonos suaves; las portadas se funden con él. */
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23CCBCA4' fill-opacity='.22' font-size='22'%3E%3Ctext x='24' y='50'%3E%E2%99%A5%3C/text%3E%3Ctext x='114' y='138' font-size='14'%3E%E2%99%A5%3C/text%3E%3C/g%3E%3C/svg%3E"),radial-gradient(60% 45% at 0% 20%,#F8E6CF 0,transparent 70%),radial-gradient(55% 45% at 100% 45%,#F7E3DD 0,transparent 70%),radial-gradient(70% 50% at 15% 90%,#EFE3CF 0,transparent 70%),radial-gradient(50% 40% at 90% 100%,#F8E9D6 0,transparent 70%)}
 .ph{background:transparent}
-.ph .a{mix-blend-mode:multiply;filter:brightness(1.08) contrast(1.05);-webkit-mask-image:radial-gradient(ellipse farthest-side,#000 80%,transparent 101%);mask-image:radial-gradient(ellipse farthest-side,#000 80%,transparent 101%)}
+.ph .a{mix-blend-mode:multiply;filter:brightness(1.08) contrast(1.05)}
 .ph .b{background:#F2F2F0;border-radius:10px}
 :focus-visible{outline:3px solid #8C7A5E;outline-offset:2px}
 @media(max-width:800px){
