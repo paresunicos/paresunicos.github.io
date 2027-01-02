@@ -60,7 +60,7 @@ function prepararHoja() {
     hoja.setFrozenRows(1);
     const resumen = libro.insertSheet('Resumen por talla');
     resumen.getRange('A1').setFormula(
-      '=QUERY(Lista!A:H,"select C, count(C) where C is not null group by C label C \'Talla\', count(C) \'Interesadas\'",1)');
+      '=IFERROR(QUERY(Lista!A:H,"select C, count(C) where C is not null group by C label C \'Talla\', count(C) \'Interesadas\'",1),"Todavía no hay anotadas")');
   }
   return hoja;
 }
