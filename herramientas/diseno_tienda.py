@@ -2,21 +2,26 @@
 """Convierte el index.html que genera el inventario al diseño de tienda.
 
 Uso (desde la raíz del repositorio, después de generar el catálogo):
-    python3 herramientas/diseno_tienda.py index.html
+    python3 herramientas/diseno_tienda.py index.html [--db db]
 
 Toma del archivo generado los pares, las secciones "estado" y "nosotros", los
 metadatos y el aviso de medición, y reescribe el mismo archivo con el diseño nuevo.
 Cómo reservar, preguntas, condiciones y privacidad salen de textos.html.
 
 Lunes de oferta: un par está en oferta si trae "oferta" (precio rebajado) y
-"ofertaFecha" (AAAA-MM-DD). Pueden venir del inventario o de ofertas.json:
+"ofertaFecha" (AAAA-MM-DD). Con --db se toman de la app de inventario
+(db/ofertas/AAAA-MM-DD.json, el objeto de cada documento) la oferta de hoy o la
+próxima. También se pueden escribir a mano en ofertas.json:
     {"fecha": "2027-01-04", "precios": {"Z003": 11000}}
 La oferta solo se muestra ese día, según la hora de Chile.
 """
+import argparse
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 MARCA = "<!-- pu-diseno-tienda -->"
 # Pares ya vendidos que el inventario todavía puede incluir.
@@ -43,7 +48,17 @@ def sin_vendidos(m):
     return m[1] + json.dumps(lista, ensure_ascii=False).replace("</", "<\\/") + m[3]
 
 
-def main(ruta):
+def oferta_de_la_app(carpeta):
+    """La oferta de hoy o la próxima que esté confirmada en la app, o None."""
+    hoy = datetime.now(ZoneInfo("America/Santiago")).date().isoformat()
+    proximas = sorted(f for f in Path(carpeta, "ofertas").glob("*.json") if f.stem >= hoy)
+    if not proximas:
+        return None
+    doc = json.loads(proximas[0].read_text(encoding="utf-8"))
+    return {"fecha": proximas[0].stem, "precios": {x["id"]: x["oferta"] for x in doc["pares"]}}
+
+
+def main(ruta, db=None):
     s = open(ruta, encoding="utf-8").read()
     if MARCA in s:
         sys.exit("Este archivo ya tiene el diseño nuevo. No se cambió nada.")
@@ -51,9 +66,11 @@ def main(ruta):
     datos = busca(r"const DATA=\[", s, "la lista de pares")
     pares, _ = json.JSONDecoder().raw_decode(s[s.index(datos) + len("const DATA="):])
     pares = [p for p in pares if p["id"] not in VENDIDOS]
-    ofertas = Path(__file__).with_name("ofertas.json")
-    if ofertas.exists():
-        o = json.loads(ofertas.read_text(encoding="utf-8"))
+    o = oferta_de_la_app(db) if db else None
+    manual = Path(__file__).with_name("ofertas.json")
+    if not o and manual.exists():
+        o = json.loads(manual.read_text(encoding="utf-8"))
+    if o:
         for p in pares:
             if p["id"] in o["precios"]:
                 p["oferta"], p["ofertaFecha"] = o["precios"][p["id"]], o["fecha"]
@@ -85,7 +102,9 @@ def main(ruta):
         .replace("__DATOS__", json.dumps(pares, ensure_ascii=False).replace("</", "<\\/"))
     )
     open(ruta, "w", encoding="utf-8").write(pagina)
-    print(f"Listo: {len(pares)} pares con el diseño nuevo.")
+    en_oferta = sum(1 for p in pares if p.get("oferta"))
+    nota = f" Oferta del {o['fecha']}: {en_oferta} pares." if o else " Sin oferta confirmada."
+    print(f"Listo: {len(pares)} pares con el diseño nuevo.{nota}")
 
 
 PLANTILLA = r'''<!DOCTYPE html>
@@ -440,4 +459,8 @@ porEnlace();
 '''
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "index.html")
+    a = argparse.ArgumentParser()
+    a.add_argument("ruta", nargs="?", default="index.html")
+    a.add_argument("--db", help="carpeta con la exportación de la app de inventario")
+    args = a.parse_args()
+    main(args.ruta, args.db)
