@@ -16,6 +16,9 @@ from pathlib import Path
 MARCA = "<!-- pu-diseno-tienda -->"
 # Pares ya vendidos que el inventario todavía puede incluir.
 VENDIDOS = {"Z014", "Z044", "Z089"}
+# Dirección de la aplicación web de la planilla (ver lista_tallas.gs).
+# Mientras esté vacía, el formulario envía los datos por WhatsApp.
+LISTA_URL = ""
 
 
 def busca(patron, texto, que):
@@ -65,6 +68,7 @@ def main(ruta):
     pagina = (
         PLANTILLA.replace("__CABEZA__", cabeza.strip())
         .replace("__INFO__", info)
+        .replace("__LISTA__", json.dumps(LISTA_URL))
         .replace("__AVISO__", aviso)
         .replace("__MEDICION__", medicion)
         .replace("__DATOS__", json.dumps(pares, ensure_ascii=False).replace("</", "<\\/"))
@@ -148,7 +152,13 @@ dialog::backdrop{background:#2A2722cc}
 #lb{width:96vw;height:92vh;overflow:auto}#lb img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}#lb img.z{width:220%;height:auto;cursor:zoom-out}
 .avisa{background:#F8EDDB;text-align:center;padding:10px 20px 36px;margin-top:56px;scroll-margin-top:90px}
 .avisa h2{margin-top:24px}
-.avisa .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.avisa .btn{margin:0}
+#av-f{max-width:560px;margin:18px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+#av-f label{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
+#av-f input,#av-f select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:10px 12px;border:1px solid #CCBCA4;border-radius:8px;background:#FFFDF8;color:#2A2722}
+#av-f .acepto{grid-column:1/-1;flex-direction:row;align-items:flex-start;gap:10px}#av-f .acepto input{width:22px;min-height:22px;flex:none}
+#av-f .btn,#av-m{grid-column:1/-1;margin:0}#av-m{text-align:center;font-weight:600;min-height:1.4em}#av-m.mal{color:#9B3D2E}
+#av-w{position:absolute;left:-9999px}
+@media(max-width:520px){#av-f{grid-template-columns:1fr}}
 .info{max-width:760px;margin:0 auto;padding:0 20px}
 .info h2{margin:52px 0 16px}.info h3{font-size:15px;margin:22px 0 6px}
 .info p,.info li{font-size:14px;line-height:1.6;color:#5C5447}.info ol,.info ul{padding-left:1.2em}
@@ -222,7 +232,19 @@ header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 <div class="chips" id="chips" role="group" aria-label="Filtrar por talla"></div>
 <div class="bar"><select id="tipo" aria-label="Filtrar por tipo"></select><select id="orden" aria-label="Ordenar"><option value="n">Más nuevos</option><option value="a">Menor precio</option><option value="z">Mayor precio</option></select><button class="out" id="fvchip" aria-pressed="false">♥ Favoritos</button><span id="cnt" aria-live="polite"></span></div>
 <main class="grid" id="grid" aria-label="Pares disponibles"></main>
-<section class="avisa" id="avisame"><h2>¿No encuentras tu talla?</h2><p>Dinos tu talla y te escribimos cuando llegue algo.</p><div class="row"><select id="av-t" aria-label="Tu talla"></select><input id="av-n" data-clarity-mask="true" placeholder="Tu nombre (opcional)" aria-label="Tu nombre" maxlength="40" autocomplete="off"><a class="btn" id="av-b" target="_blank" rel="noopener">Avísame por WhatsApp</a></div></section>
+<section class="avisa" id="avisame"><h2>¿No encuentras tu talla?</h2><p>Anótate y te avisamos cuando llegue algo para ti.</p>
+<form id="av-f" data-clarity-mask="true" novalidate>
+<label>Talla europea<select id="av-t"></select></label>
+<label>Largo de tu pie en cm <small>(opcional)</small><input id="av-l" type="number" inputmode="decimal" min="20" max="30" step="0.5"></label>
+<label>¿Qué te gusta? <small>(opcional)</small><select id="av-g"><option value="">Elige</option><option>Planas</option><option>Plataforma</option><option>Taco</option><option>De todo</option></select></label>
+<label>Tu nombre<input id="av-n" maxlength="40" autocomplete="given-name"></label>
+<label>¿Cómo te avisamos?<select id="av-v"><option>WhatsApp</option><option>Instagram</option></select></label>
+<label><span id="av-cl">Tu número</span><input id="av-c" maxlength="31" inputmode="tel" placeholder="+56 9 1234 5678"></label>
+<input id="av-w" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="acepto"><input type="checkbox" id="av-a"> <span>Acepto que Pares Únicos guarde estos datos para avisarme. <a href="#privacidad">Privacidad</a></span></label>
+<button class="btn" id="av-b">Anotarme</button>
+<p id="av-m" role="status"></p>
+</form></section>
 <div class="info">__INFO__</div>
 <footer><b>PARES ÚNICOS</b><br>Entrega en mano en Mostazal, Graneros, La Punta, Codegua y Rancagua<br><a href="https://www.instagram.com/par_unicos/">Instagram @par_unicos</a><br><a href="#condiciones">Condiciones de compra</a> · <a href="#privacidad" id="pie-pol">Política de privacidad</a> · <button type="button" id="pie-pref">Preferencias de medición</button></footer>
 <a class="flot" id="wapp" href="https://wa.me/56964751229" target="_blank" rel="noopener">💬 Consultas</a>
@@ -257,7 +279,7 @@ $('#vitrina').innerHTML=destacados.map(p=>`<button class="open foto" data-o="${e
 $('#ann').innerHTML='<span>♥ RESERVA CON 30% · ENTREGA EN MANO · PRUÉBATELOS ANTES DE PAGAR EL SALDO</span>'.repeat(6);
 $('#chips').innerHTML=['',...tallas].map(t=>`<button data-t="${t}">${t||'Todas'}</button>`).join('');
 $('#tipo').innerHTML='<option value="">Todos los tipos</option>'+[...new Set(P.map(p=>p.marca))].sort().map(m=>`<option>${esc(m)}</option>`).join('');
-$('#av-t').innerHTML=tallas.map(t=>`<option>${t}</option>`).join('');
+$('#av-t').innerHTML=[34,35,36,37,38,39,40,40.5,41,42,43,44].map(t=>`<option>${t}</option>`).join('');
 
 // Movimiento: cintas, marca de fondo, corazones, entrada de las tarjetas y botón para detenerlo.
 const doble=t=>t.repeat(8);
@@ -345,9 +367,33 @@ $('#tipo').onchange=()=>{const m=$('#tipo').value;if(m)mide('filtro_tipo_'+limpi
 $('#orden').onchange=render;
 $('#fvchip').onclick=()=>{soloFav=!soloFav;if(soloFav)mide('filtro_favoritos');render()};
 
-function aviso(){const n=$('#av-n').value.trim();$('#av-b').href=wa(`Hola, avísenme cuando lleguen pares talla ${$('#av-t').value}.${n?' Soy '+n+'.':''}`)}
-$('#av-t').onchange=$('#av-n').oninput=aviso;
-$('#av-b').onclick=()=>mide('avisame_talla_'+limpio($('#av-t').value),{talla_pedida:$('#av-t').value});
+function aviso(){}
+const LISTA=__LISTA__;
+if(!LISTA)$('#av-b').textContent='Avísame por WhatsApp';
+$('#av-v').onchange=()=>{const ig=$('#av-v').value==='Instagram';$('#av-cl').textContent=ig?'Tu Instagram':'Tu número';
+  $('#av-c').placeholder=ig?'@tu_usuario':'+56 9 1234 5678';$('#av-c').inputMode=ig?'text':'tel';$('#av-c').value=''};
+$('#av-f').onsubmit=async e=>{
+  e.preventDefault();
+  const m=$('#av-m'),di=(t,mal)=>{m.textContent=t;m.className=mal?'mal':''};
+  const via=$('#av-v').value,nombre=$('#av-n').value.trim(),l=$('#av-l').value;
+  let contacto=$('#av-c').value.trim();
+  if(!nombre)return di('Escribe tu nombre.',1);
+  if(via==='WhatsApp'){const n=contacto.replace(/[\s+()-]/g,'').replace(/^56/,'');
+    if(!/^9\d{8}$/.test(n))return di('Revisa tu número: son 9 dígitos y parte con 9.',1);contacto='+56'+n}
+  else{contacto='@'+contacto.replace(/^@/,'').toLowerCase();
+    if(!/^@[a-z0-9._]{1,30}$/.test(contacto))return di('Revisa tu usuario de Instagram.',1)}
+  if(l&&!(+l>=20&&+l<=30))return di('El largo del pie va entre 20 y 30 cm.',1);
+  if(!$('#av-a').checked)return di('Marca la casilla para que podamos avisarte.',1);
+  const d={talla:$('#av-t').value,largo:l,gusto:$('#av-g').value,nombre,via,contacto,acepta:true,web:$('#av-w').value};
+  const listo=t=>{di(t);mide('avisame_talla_'+limpio(d.talla),{talla_pedida:d.talla})};
+  if(!LISTA){window.open(wa(`Hola, avísenme cuando lleguen pares talla ${d.talla}. Soy ${nombre} (${contacto}).`),'_blank','noopener');return listo('Envía el mensaje en WhatsApp para quedar en la lista.')}
+  if(LISTA==='prueba')return listo('¡Anotada! (Vista previa: aquí no se guarda.)');
+  $('#av-b').disabled=true;di('Guardando…');
+  try{const r=await(await fetch(LISTA,{method:'POST',body:JSON.stringify(d)})).json();
+    if(!r.ok)throw 0;listo(r.actualizada?'Ya estabas en la lista: actualizamos tus datos.':'¡Anotada! Te avisaremos cuando llegue tu talla.')}
+  catch(err){di('No pudimos guardar tus datos. Inténtalo de nuevo o escríbenos por WhatsApp.',1)}
+  $('#av-b').disabled=false;
+};
 $('#wapp').onclick=()=>mide('consulta_general');
 if(talla)$('#av-t').value=talla;
 aviso();
