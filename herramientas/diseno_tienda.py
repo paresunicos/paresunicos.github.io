@@ -4,12 +4,14 @@
 Uso (desde la raíz del repositorio, después de generar el catálogo):
     python3 herramientas/diseno_tienda.py index.html
 
-Toma del archivo generado los pares, las secciones de texto, los metadatos y el
-aviso de medición, y reescribe el mismo archivo con el diseño nuevo.
+Toma del archivo generado los pares, las secciones "estado" y "nosotros", los
+metadatos y el aviso de medición, y reescribe el mismo archivo con el diseño nuevo.
+Cómo reservar, preguntas, condiciones y privacidad salen de textos.html.
 """
 import json
 import re
 import sys
+from pathlib import Path
 
 MARCA = "<!-- pu-diseno-tienda -->"
 # Pares ya vendidos que el inventario todavía puede incluir.
@@ -47,10 +49,12 @@ def main(ruta):
     cabeza = re.sub(
         r'(<script type="application/ld\+json">)(.*?)(</script>)', sin_vendidos, cabeza, flags=re.S
     )
-    info = "".join(
+    textos = Path(__file__).with_name("textos.html").read_text(encoding="utf-8")
+    estado, nosotros = (
         busca(rf'<section[^>]*id="{i}".*?</section>', s, f"la sección {i}")
-        for i in ("estado", "faq", "como", "nosotros", "privacidad")
-    ).replace('class="wa"', 'class="fono"')
+        for i in ("estado", "nosotros")
+    )
+    info = (estado + textos + nosotros).replace('class="wa"', 'class="fono"')
     aviso = busca(r'<div class="ck" id="ck".*?</div>\s*</div>', s, "el aviso de medición")
     medicion = next(
         (x for x in re.findall(r"<script>(.*?)</script>", s, re.S) if "pu_medicion" in x), None
@@ -146,7 +150,7 @@ dialog::backdrop{background:#2A2722cc}
 .avisa h2{margin-top:24px}
 .avisa .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.avisa .btn{margin:0}
 .info{max-width:760px;margin:0 auto;padding:0 20px}
-.info h2{margin:52px 0 16px}.info h3{font-size:15px;margin:14px 0 4px}
+.info h2{margin:52px 0 16px}.info h3{font-size:15px;margin:22px 0 6px}
 .info p,.info li{font-size:14px;line-height:1.6;color:#5C5447}.info ol,.info ul{padding-left:1.2em}
 .info section{scroll-margin-top:90px}.info a{text-decoration:underline}
 details{border-bottom:1px solid #E2D5BE;padding:12px 0}summary{cursor:pointer}
@@ -216,7 +220,7 @@ header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 <main class="grid" id="grid" aria-label="Pares disponibles"></main>
 <section class="avisa" id="avisame"><h2>¿No encuentras tu talla?</h2><p>Dinos tu talla y te escribimos cuando llegue algo.</p><div class="row"><select id="av-t" aria-label="Tu talla"></select><input id="av-n" data-clarity-mask="true" placeholder="Tu nombre (opcional)" aria-label="Tu nombre" maxlength="40" autocomplete="off"><a class="btn" id="av-b" target="_blank" rel="noopener">Avísame por WhatsApp</a></div></section>
 <div class="info">__INFO__</div>
-<footer><b>PARES ÚNICOS</b><br>Entrega en mano en Mostazal, Graneros, La Punta, Codegua y Rancagua<br><a href="https://www.instagram.com/par_unicos/">Instagram @par_unicos</a><br><a href="#privacidad" id="pie-pol">Política de privacidad</a> · <button type="button" id="pie-pref">Preferencias de medición</button></footer>
+<footer><b>PARES ÚNICOS</b><br>Entrega en mano en Mostazal, Graneros, La Punta, Codegua y Rancagua<br><a href="https://www.instagram.com/par_unicos/">Instagram @par_unicos</a><br><a href="#condiciones">Condiciones de compra</a> · <a href="#privacidad" id="pie-pol">Política de privacidad</a> · <button type="button" id="pie-pref">Preferencias de medición</button></footer>
 <a class="flot" id="wapp" href="https://wa.me/56964751229" target="_blank" rel="noopener">💬 Consultas</a>
 <button class="pausa" id="pausa" type="button" aria-label="Detener animaciones" aria-pressed="false">❚❚</button>
 <dialog id="dlg" aria-label="Detalle del par"></dialog>
@@ -300,7 +304,7 @@ function detalle(p){
     ?`<a class="btn" data-ev="reservar" target="_blank" rel="noopener" href="${wa(`Hola, quiero el par ${nombre} a ${money(p.precio)}. ¿Sigue disponible?`)}">Lo quiero</a>`
     :`<p><b>Reservado.</b> Si se libera, puedes pedir que te avisemos.</p><a class="btn" data-ev="libera" target="_blank" rel="noopener" href="${wa(`Hola, me gustó el par ${nombre}. ¿Me avisas si se libera?`)}">Avísame si se libera</a>`;
   const d=$('#dlg');
-  d.innerHTML=`<button class="x" aria-label="Cerrar">×</button><div class="det"><div><div class="marco"><img class="big" alt="${esc(p.modelo)}"><button class="paso ant" aria-label="Foto anterior">‹</button><button class="paso sig" aria-label="Foto siguiente">›</button></div><small class="lbl" aria-live="polite"></small><div class="th">${F.map((f,i)=>`<button data-i="${i}" aria-label="Foto ${i+1}"><img class="${f[2]}" src="${esc(f[0])}" alt=""></button>`).join('')}</div></div><div><small>${esc(p.marca)} · ${esc(p.id)}</small><h3>${esc(p.modelo)}</h3><div class="pr">${money(p.precio)}</div><dl>${fila('Talla',p.talla)}${fila('Largo',p.medida&&p.medida+' cm')}${fila('Suela',p.suela&&p.suela+' cm')}${fila('Estado',estado)}${fila('Detalle',p.detalle)}</dl>${accion}<button class="btn sec" id="share">Compartir</button><ul class="seguro"><li>Hay uno solo: un modelo, una talla</li><li>Resérvalo con el 30%</li><li>Pruébatelos en la entrega, antes de pagar el saldo</li><li>Entrega en mano en Mostazal y alrededores</li></ul></div></div>`;
+  d.innerHTML=`<button class="x" aria-label="Cerrar">×</button><div class="det"><div><div class="marco"><img class="big" alt="${esc(p.modelo)}"><button class="paso ant" aria-label="Foto anterior">‹</button><button class="paso sig" aria-label="Foto siguiente">›</button></div><small class="lbl" aria-live="polite"></small><div class="th">${F.map((f,i)=>`<button data-i="${i}" aria-label="Foto ${i+1}"><img class="${f[2]}" src="${esc(f[0])}" alt=""></button>`).join('')}</div></div><div><small>${esc(p.marca)} · ${esc(p.id)}</small><h3>${esc(p.modelo)}</h3><div class="pr">${money(p.precio)}</div><dl>${fila('Talla',p.talla)}${fila('Largo',p.medida&&p.medida+' cm')}${fila('Suela',p.suela&&p.suela+' cm')}${fila('Estado',estado)}${fila('Detalle',p.detalle)}</dl>${accion}<button class="btn sec" id="share">Compartir</button><ul class="seguro"><li>Hay uno solo: un modelo, una talla</li><li>Resérvalo con el 30%</li><li>Pruébatelos en la entrega, antes de pagar el saldo</li><li>Derecho a retracto: 10 días desde que lo recibes. Garantía legal: 6 meses</li><li>Entrega en mano en Mostazal y alrededores</li></ul></div></div>`;
   let actual=0;
   const ver=i=>{actual=(i+F.length)%F.length;i=actual;$('#dlg .big').src=F[i][0];$('#dlg .big').className='big '+F[i][2];$('#dlg .lbl').textContent=F[i][1];$$('#dlg .th button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
   ver(0);
@@ -343,6 +347,9 @@ if(talla)$('#av-t').value=talla;
 aviso();
 
 function porEnlace(){
+  // El enlace a condiciones o privacidad abre el texto.
+  const d=/^#(condiciones|privacidad)$/.test(location.hash)&&$(location.hash+' details');
+  if(d){d.open=true;return}
   const t=location.hash.match(/^#talla-(\d+(?:[.,]5)?)$/i);
   if(t){const n=+t[1].replace(',','.');if(tallas.includes(n)){talla=n;render();$('#catalogo').scrollIntoView()}return}
   const p=P.find(x=>'#'+x.id===location.hash);
