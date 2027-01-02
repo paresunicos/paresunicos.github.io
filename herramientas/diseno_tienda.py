@@ -193,6 +193,10 @@ h2.corazon:before{animation:late 1.8s ease-in-out infinite}
 .pausa{position:fixed;left:16px;bottom:16px;z-index:10;width:44px;height:44px;border-radius:50%;border:1px solid #CCBCA4;background:#FFFDF8;color:#2A2722;cursor:pointer}
 .quieto *,.quieto *:before,.quieto *:after{animation:none!important}
 .quieto .cora{display:none}
+.lluvia{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lluvia span{position:absolute;bottom:-40px;color:#CCBCA4;opacity:0;animation:sube 16s linear infinite}
+@keyframes sube{10%{opacity:.7}85%{opacity:.45}100%{transform:translate(30px,-105vh) rotate(20deg);opacity:0}}
+.quieto .lluvia{display:none}
 /* Fondo de tonos suaves; las portadas se funden con él. */
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23CCBCA4' fill-opacity='.22' font-size='22'%3E%3Ctext x='24' y='50'%3E%E2%99%A5%3C/text%3E%3Ctext x='114' y='138' font-size='14'%3E%E2%99%A5%3C/text%3E%3C/g%3E%3C/svg%3E"),radial-gradient(60% 45% at 0% 20%,#F8E6CF 0,transparent 70%),radial-gradient(55% 45% at 100% 45%,#F7E3DD 0,transparent 70%),radial-gradient(70% 50% at 15% 90%,#EFE3CF 0,transparent 70%),radial-gradient(50% 40% at 90% 100%,#F8E9D6 0,transparent 70%)}
 .ph{background:transparent}
@@ -257,6 +261,8 @@ $('#av-t').innerHTML=tallas.map(t=>`<option>${t}</option>`).join('');
 
 // Movimiento: cintas, marca de fondo, corazones, entrada de las tarjetas y botón para detenerlo.
 const doble=t=>t.repeat(8);
+document.body.insertAdjacentHTML('beforeend','<div class="lluvia" aria-hidden="true">'+
+  [3,11,20,31,43,56,68,79,89,96].map((x,i)=>`<span style="left:${x}%;font-size:${14+(i%3)*8}px;animation-delay:-${(i*7)%16}s">♥</span>`).join('')+'</div>');
 $('#c1').innerHTML=doble('<span>Un modelo, una talla</span><i>♥</i><b>PARES ÚNICOS</b><i>♥</i>');
 $('#c2').innerHTML=doble('<b>HAY UNO SOLO</b><i>♥</i><span>el tuyo</span><i>♥</i>');
 $('#fondo').innerHTML=('<div>'+'@PAR_UNICOS · '.repeat(20)+'</div>').repeat(4);
