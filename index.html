@@ -136,7 +136,7 @@ h2.corazon:before{animation:late 1.8s ease-in-out infinite}
 header{flex-direction:column;padding:10px;gap:6px}nav{gap:18px;font-size:12px}
 .vitrina{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:230px 150px;height:auto;min-height:0}.foto:first-child{grid-column:1/-1}
 .det{grid-template-columns:1fr;padding:12px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important}.cora,.pausa{display:none}.llega{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -274,10 +274,10 @@ $('#vitrina').insertAdjacentHTML('beforeend',[6,19,34,51,66,79,93].map((x,i)=>`<
 const vistas=new Set();
 const ojo='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('llega');vistas.add(e.target.dataset.k);ojo.unobserve(e.target)}}),{rootMargin:'0px 0px -30px'}):null;
 function aparecer(){
-  if(!ojo||quieto||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(!ojo||quieto)return;
   $$('.grid .card').forEach(c=>{c.dataset.k=c.parentElement.id+c.querySelector('[data-f]').dataset.f;if(!vistas.has(c.dataset.k)){c.classList.add('llega');ojo.observe(c)}});
 }
-let quieto=load('pu_quieto')===true;
+let quieto=load('pu_quieto')??matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pausa(){
   document.documentElement.classList.toggle('quieto',quieto);
   const b=$('#pausa');b.textContent=quieto?'▶':'❚❚';b.setAttribute('aria-pressed',quieto);
@@ -285,7 +285,7 @@ function pausa(){
 }
 $('#pausa').onclick=()=>{quieto=!quieto;save('pu_quieto',quieto);pausa()};
 function estallido(x,y){
-  if(quieto||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(quieto)return;
   for(let i=0;i<7;i++){const h=document.createElement('span');h.className='salta';h.textContent='♥';const a=i/7*6.28;
     h.style.cssText=`left:${x-6}px;top:${y-10}px;--dx:${Math.cos(a)*46}px;--dy:${Math.sin(a)*46}px`;document.body.append(h);setTimeout(()=>h.remove(),850)}
 }
